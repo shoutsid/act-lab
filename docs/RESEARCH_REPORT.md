@@ -1,7 +1,7 @@
 # Adaptive Computational Topology — Research Report
 
 Status: the narrative report for the whole program to date - the factor map (section 3, Gate 3),
-the pre-registered study series (section 5, 105 subsections), the substrate audit (section 9) and
+the pre-registered study series (section 5, 106 subsections), the substrate audit (section 9) and
 the synthesis (section 10). **Updated: 2026-11-09** - sections 5.48-5.59 close the covariate
 programme (parameter count, layer width, expert count and total compute) and then measure the
 depth axis itself, out to six rungs above its onset, 5.60 and 5.61 bisect the one window
@@ -15,7 +15,8 @@ development-fidelity width pilot (12/12 pairs, 1 win of 12, the arm closes), 5.6
 pilot's missing null arm - the graft never pays, 0 of 12, recorded descriptively after one inert
 extra event in the null records, 5.69 places a dose inside the crossing rule's ratio window, the one
 interval §10.1 left untested, and 5.70 carries the withheld quality premise to the real stream at the
-declared shape - 9 of 12, the declared prediction missed and the 10-of-12 bar not cleared. Section 10
+declared shape - 9 of 12, the declared prediction missed and the 10-of-12 bar not cleared. 5.71
+registers the second cell inside the ratio window 5.69 left open, before its first shard. Section 10
 is re-read against that evidence. The declared Gate-4 block is complete for all three queues
 (15024-15035) and its pre-registered verdict is `PASS_COST_ONLY_NO_DEMONSTRATED_EDGE`: a cost
 pass with no demonstrated quality edge. Separately, TPU probe v6 completed with a registered **PORT** decision. That is a
@@ -37,7 +38,7 @@ the defects found along the way).
 
 ## Contents
 
-A reader looking for one thing rather than all of it: the top-level sections, then section 5's 105
+A reader looking for one thing rather than all of it: the top-level sections, then section 5's 106
 subsections grouped by what they answer. Section 9 and section 10 are the two reading paths worth
 taking first - 9 is the audit that changed the interpretation, and 10 is the current state.
 
@@ -51,7 +52,7 @@ taking first - 9 is the audit that changed the interpretation, and 10 is the cur
 | **5.21-5.34** | The mid-training penalty and the prune-target chain: the penalty's arm-genericity (§5.22), optimizer history against the architecture change (§5.23), the discarded routing head (§5.24), prune against grow (§5.25), the freshly drawn expert (§5.26), cloning's two effects (§5.27-§5.28), the discovery path (§5.29-§5.30), and the powered prune-target studies (§5.31-§5.34). |
 | **5.35-5.40** | The declared path: defects found by reading rather than by a study (§5.35), dev-scale evidence on the real token stream (§5.36), the measured liveness contract (§5.37), whether the rebuild treatment transfers (§5.38), churn harm as a property of churn (§5.39), and the deployed configuration against the do-nothing arm (§5.40). |
 | **5.41-5.47** | Audit-derived corrections and the Gate 4 registration: the tolerance band's scale (§5.41), the clause a partial run made unfireable (§5.42), the verdict-path rehearsal (§5.43), the one-directional quality clause (§5.44), the suite's cost (§5.45), the launch path's missing rebuild treatment (§5.46), and the amendment that registers it (§5.47). |
-| **5.48-5.70** | The covariate programme, in the order it closed: layer width (§5.48-§5.50), the training budget (§5.51-§5.52), expert count (§5.53), total compute (§5.54), the depth dose with its four rungs above it (§5.55-§5.59), the two width bisections that halve the gate window the width programme left open and then test where the edge's maximum is reached (§5.60-§5.61), the crossing dose under the family's other candidate policy (§5.62), the Gate-5 transfer path with its fresh-versus-resumed check (§5.63), the gate chain itself, declared while gates 5-7 are still prose (§5.64), the re-reservation of the declared block after its first four seeds were found to have run the pre-amendment rebuild (§5.65), and the dev-fidelity anchors for the two withholding clauses that had none, registered before the declared verdict lands (§5.66), the development-fidelity width pilot that the design note ordered before any declared width block (§5.67), and the null arm that measures that pilot's pool term, recorded descriptively after one inert extra event in the null records (§5.68), the dose placed inside §10.1's ratio window to locate its threshold (§5.69), and the declared-shape real-text block that carries the withheld quality premise onto the real stream and lands in branch C, 9 of 12 (§5.70). |
+| **5.48-5.71** | The covariate programme, in the order it closed: layer width (§5.48-§5.50), the training budget (§5.51-§5.52), expert count (§5.53), total compute (§5.54), the depth dose with its four rungs above it (§5.55-§5.59), the two width bisections that halve the gate window the width programme left open and then test where the edge's maximum is reached (§5.60-§5.61), the crossing dose under the family's other candidate policy (§5.62), the Gate-5 transfer path with its fresh-versus-resumed check (§5.63), the gate chain itself, declared while gates 5-7 are still prose (§5.64), the re-reservation of the declared block after its first four seeds were found to have run the pre-amendment rebuild (§5.65), and the dev-fidelity anchors for the two withholding clauses that had none, registered before the declared verdict lands (§5.66), the development-fidelity width pilot that the design note ordered before any declared width block (§5.67), and the null arm that measures that pilot's pool term, recorded descriptively after one inert extra event in the null records (§5.68), the dose placed inside §10.1's ratio window to locate its threshold (§5.69), the declared-shape real-text block that carries the withheld quality premise onto the real stream and lands in branch C, 9 of 12 (§5.70), and the second interior placement that bisects the width window 5.69 left open (§5.71). |
 | **6-10** | Reproducibility (§6), the deliverables checklist (§7), figures (§8), the substrate audit (§9), and the synthesis (§10) - which reads this track against the architecture-search track. |
 
 Reproducibility at notebook fidelity (plan sections 39 and 104) now ships with
@@ -8885,11 +8886,63 @@ per arm: each draws its own windows, but they are not twelve independent text sa
 vocabulary is **32,768** while the stream's ids stop at **8,191**, so 24,576 embedding rows never train -
 identical in both arms, so the paired contrast is valid, but absolute losses are not comparable to the
 real-LM model's 8,192-vocab readings. And wave c's duplicate is a cost and provenance fact, not a change
-to the contrast: same seeds, same revision, same data.
-
-**What it does not do.** It does not measure the pool term (`random - null`) at declared scale, which
+to the contrast: same seeds, same revision, same data.**What it does not do.** It does not measure the pool term (`random - null`) at declared scale, which
 needs its own twelve null seeds and a second GPU week; it does not clear Gate 4's quality premise or
 authorize Gate 5; and it does not settle text beyond TinyStories.
+
+### 5.71 The second interior cell: width 59 bisects the window 5.69 left open (REGISTERED 2026-11-09 - run in flight)
+
+**Why this exists.** §5.69 placed one cell inside §10.1's ratio window and the gate opened at 4.58x:
+**338/576**, mean `-0.069389`, edge `-0.338858`, pool `+0.269470`, ratio **1.2575**. The 4.01x rung
+below it was shut by five seeds (**310/576**, ratio **1.0959**), so the price window is
+**(123,006, 140,422]** and the ratio window **[1.10, 1.26]**. One interior point locates the crossing
+but cannot distinguish a threshold at 1.26 from a smooth rise. This cell is the parameter-space
+midpoint of that price window - depth 3, width **59**, **131,570** parameters, **4.29x** the
+above-onset cell - so it halves the price window whichever side of the bar it lands on, and it gives
+the ratio rule a second interior point.
+
+**Design.** One fresh cell, one gene changed (`hidden_size` 59), every other registered knob unchanged;
+fresh block **101576-102151**, 576 seeds, 20 shards, the family's fixed 48-step budget.
+
+**Primary.** One, at the neighbours' own `alpha/3` level, bar **315/576**, held there rather than
+weakened to a single-comparison `alpha = 0.05` (bar ~310) so the cell stays comparable with the two
+rungs that bracket it.
+
+- **P1 (the cell creates value at the bar):** the gate's own reading.
+
+**Declared predictions, fixed before the run.**
+
+- the measured ratio lands inside **[1.08, 1.28]** - the neighbours' ratios interpolated in parameter
+  space (1.0959 at 123,006, 1.2575 at 140,422 -> **1.175** at 131,570), with a stated +-0.10 margin;
+  and
+- the win count lands inside **[312, 336]** - the neighbours' win counts interpolated the same way
+  (310 at 123,006, 338 at 140,422 -> **324** at 131,570), with a one-binomial-standard-error margin
+  of 12 seeds. This is the smooth-rise forecast; a threshold at 4.58x would leave the cell below the
+  band, and a crossing below 4.29x would put it above.
+
+**The gate direction is deliberately not declared.** The committed window says the threshold lies
+somewhere in (1.10, 1.26], and this cell's predicted ratio (1.175) is inside that interval, so both
+sides are live. The cell's job is to locate the crossing, not to confirm a side that the previous
+cell already showed was possible. That is a change from §5.69, whose declared shut-gate half missed.
+
+**Pre-registered branches (P1, ratio-in-band).**
+
+- **shut and in band:** the price window narrows to **(131,570, 140,422]** and the ratio window to
+  **[this ratio, 1.2575]** - the threshold sits above this dose.
+- **open and in band:** the price window narrows to **(123,006, 131,570]** and the ratio window to
+  **[1.0959, this ratio]** - the threshold sits below this dose.
+- **shut, out of band:** the gate's own reading still narrows the price window to
+  **(131,570, 140,422]**, but the ratio interpolation missed and the ratio window does not narrow.
+- **open, out of band:** the price window narrows to **(123,006, 131,570]**, but the gate opened below
+  every ratio the rule called closed, so the ratio window does not narrow.
+
+**Scope.** Fixed 48-step budget, as in 5.49-5.69: at this budget a wide substrate is a worse model in
+absolute loss and the value the gate reports is escape from that collapse. The cell is cross-column
+descriptive in this family's convention while P1 is a test on its own cell.
+
+**Cost.** ~1.58 s/seed at depth 3, so 576 seeds is **~15.2 min** of single-thread CPU across 20 shards -
+no GPU quota. The summary will be `artifacts/study-summaries/width-d3-dose6-576.json`.
+
 
 ## 6. Reproducibility
 

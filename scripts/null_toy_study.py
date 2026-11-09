@@ -434,6 +434,23 @@ PROFILES: dict[str, dict] = {
         "bonferroni_divisor": 3.0,
         "summary": "artifacts/study-summaries/width-d3-dose5-576.json",
     },
+    # Section 5.71: the second interior placement. 5.69's cell opened at 4.58x
+    # (ratio 1.2575, 338/576) where 4.01x was shut by five seeds (ratio 1.0959,
+    # 310/576), leaving the price window (123,006, 140,422] and the ratio window
+    # [1.10, 1.26]. Width 59 is the parameter-space midpoint (131,570, 4.29x), so
+    # one cell halves the price window whichever side of the bar it lands on and
+    # gives the ratio rule a second interior point. The gate direction is *not*
+    # declared: both sides are live inside the window, so the cell's job is to
+    # locate the crossing rather than confirm a side. See `dose6_verdict`.
+    "width-d3-dose6": {
+        "seeds": tuple(range(101576, 102152)),
+        "overrides": {"depth": 3, "hidden_size": 59},
+        "run_revision": None,  # set from the code dataset revision at push
+        "report_section": "5.71",
+        "per_cell_primary": True,
+        "bonferroni_divisor": 3.0,
+        "summary": "artifacts/study-summaries/width-d3-dose6-576.json",
+    },
     # Section 5.62: the crossing under the family's *other* candidate policy. Every
     # width dose and every rung of the depth ladder is prefix-policy, so "the gate
     # opens where the controller's edge overtakes the pool term" (§10.1's ratio
@@ -608,6 +625,26 @@ DOSE5_RATIO_BAND = (1.15, 1.35)
 # because the nearest committed cell is shut at 1.10 and a threshold must sit
 # above it. A pass is the informative miss, and the branch says what it means.
 DOSE5_GATE_OPEN_DECLARED = False
+# The second interior placement (section 5.71): 5.69 narrowed the price window
+# to (123,006, 140,422] and the ratio window to [1.10, 1.2575]. Width 59 is the
+# parameter-space midpoint of that price window (131,570, 4.29x), so one cell
+# halves it whichever side of the bar it lands on, and a second interior ratio
+# point tests a threshold at 1.26 against a smooth rise.
+DOSE6_PROFILE = "width-d3-dose6"
+DOSE6_BELOW = "width-d3-dose4"  # 4.01x: ratio 1.0959, 310/576, shut by five
+DOSE6_ABOVE = "width-d3-dose5"  # 4.58x: ratio 1.2575, 338/576, open
+# The declared ratio prediction: the neighbours' measured ratios interpolated
+# in parameter space (1.0959 at 123,006 and 1.2575 at 140,422 -> 1.177 at
+# 131,570), with a stated +-0.10 band.
+DOSE6_RATIO_BAND = (1.08, 1.28)
+# The smooth-rise forecast, fixed before the run: the win count linear in
+# parameter space between the two committed rungs (310 at 123,006 and 338 at
+# 140,422 -> 324 at 131,570), with a one-binomial-SE margin of 12 seeds. A
+# threshold at 4.58x would leave this cell shut (<= 313); a smooth rise puts it
+# in [312, 336]. The gate direction itself is not declared, because both sides
+# are live inside the ratio window the previous cell left.
+DOSE6_WIN_FORECAST = 324
+DOSE6_WIN_MARGIN = 12
 # The crossing under the other candidate policy (section 5.62). Every width dose
 # and every depth rung in this family is `prefix`-policy, so both of the newest
 # claims - the edge-dominated stage 5.60 found, and 10.1's ratio rule - rest on a
@@ -1764,6 +1801,132 @@ def dose5_verdict(shards: int, alpha: float) -> int:
     return 0
 
 
+def dose6_verdict(shards: int, alpha: float) -> int:
+    """Section 5.71's primary, forecasts and branches: the second interior cell.
+
+    §5.69 placed one cell inside §10.1's ratio window and the gate opened at
+    ratio 1.2575 (4.58x, 338/576), where the 4.01x rung was shut by five seeds
+    (ratio 1.0959, 310/576). One interior point narrows the window but cannot
+    distinguish a threshold at 1.26 from a smooth rise. This cell is the
+    parameter-space midpoint - depth 3, width 59, 131,570 parameters (4.29x) -
+    so it halves the price window whichever side of the bar it lands on.
+
+    One primary at the neighbours' own ``alpha/3`` level (bar 315/576), held
+    there for comparability:
+
+    - P1 (the cell creates value at the bar): the gate's own reading.
+
+    And two **declared predictions**, fixed before the run and reported either
+    way: the measured ratio lands in `DOSE6_RATIO_BAND` (1.08-1.28), and the win
+    count lands within one binomial standard error of the smooth rise
+    (`DOSE6_WIN_FORECAST` 324 +- `DOSE6_WIN_MARGIN` 12). The gate's direction is
+    deliberately not declared: both sides are live inside the window 5.69 left,
+    so the outcome is a measurement that locates the crossing.
+
+    Branches, fixed before the run (P1, ratio-in-band):
+
+    - shut and in band: the price window narrows to (131,570, 140,422] and the
+      ratio window to [this ratio, 1.2575] - the threshold sits above this dose.
+    - open and in band: the price window narrows to (123,006, 131,570] and the
+      ratio window to [1.0959, this ratio] - the threshold sits below this dose.
+    - shut, out of band: the gate's own reading still narrows the price window to
+      (131,570, 140,422], but the ratio interpolation missed and the ratio window
+      does not narrow.
+    - open, out of band: the price window narrows to (123,006, 131,570], but the
+      gate opened below every ratio the rule called closed, so the ratio window
+      does not narrow.
+    """
+    level = alpha / 3
+    cell = _cell_stats(DOSE6_PROFILE, shards, level)
+    p1 = bool(cell["creates_value"])
+    wins = int(cell["wins"])
+    edge = _cell_deltas(DOSE6_PROFILE, shards, "adaptive", "random")
+    pool = _cell_deltas(DOSE6_PROFILE, shards, "random", "null")
+    edge_mean = sum(edge) / len(edge)
+    pool_mean = sum(pool) / len(pool)
+    ratio = abs(edge_mean) / pool_mean if pool_mean else float("inf")
+    low, high = DOSE6_RATIO_BAND
+    in_band = low <= ratio <= high
+    print(
+        f"\nratio (|adaptive - random| / (random - null)): {ratio:.4f}"
+        f" (declared band [{low:.2f}, {high:.2f}]) -> in band: {in_band}"
+        f"  [edge {edge_mean:+.6f}, pool {pool_mean:+.6f}]"
+    )
+    forecast = DOSE6_WIN_FORECAST
+    margin = DOSE6_WIN_MARGIN
+    forecast_hit = forecast - margin <= wins <= forecast + margin
+    print(
+        f"PREDICTION (declared before the run, descriptive): a smooth rise puts "
+        f"the win count at {forecast} +- {margin} -> measured {wins} -> hit: "
+        f"{forecast_hit}"
+    )
+    if not forecast_hit:
+        print(
+            "PREDICTION miss names the deviation: the cell is "
+            + (
+                "below the smooth band - the gate is still shut, which is the "
+                "threshold reading at or above this dose"
+                if wins < forecast - margin
+                else "above the smooth band - the crossing is steeper than the "
+                "two committed rungs' interpolation"
+            )
+        )
+    print(
+        "gate direction: not declared - both sides are live inside the ratio "
+        "window 5.69 left, so the outcome locates the crossing"
+    )
+    branches = {
+        (False, True): (
+            "gate shut inside the window: the price window narrows to "
+            "(131,570, 140,422] and the ratio window to "
+            f"[{ratio:.2f}, 1.2575] - the threshold sits above this dose"
+        ),
+        (True, True): (
+            "gate open inside the window: the price window narrows to "
+            "(123,006, 131,570] and the ratio window to "
+            f"[1.0959, {ratio:.2f}] - the threshold sits below this dose"
+        ),
+        (False, False): (
+            "gate shut but the ratio landed outside its declared band: the "
+            "gate's own reading still narrows the price window to "
+            "(131,570, 140,422], but the interpolation missed and the ratio "
+            "window does not narrow"
+        ),
+        (True, False): (
+            "gate open with the ratio outside its declared band: the price "
+            "window narrows to (123,006, 131,570], but the gate opened below "
+            "every ratio the rule called closed, so the ratio window does not "
+            "narrow"
+        ),
+    }
+    print(f"BRANCH: {branches[(p1, in_band)]}")
+
+    # Descriptive: the depth-3 ladder the window is read off.
+    for label, profile in (
+        ("depth 3  width 48 (2.87x)", "width-d3-dose"),
+        ("depth 3  width 57 (4.01x, shut)", DOSE6_BELOW),
+        ("depth 3  width 59 (4.29x, this arm)", DOSE6_PROFILE),
+        ("depth 3  width 61 (4.58x, open)", DOSE6_ABOVE),
+        ("depth 3  width 68 (5.66x, open)", "width-d3-dose3"),
+        ("depth 3  width 96 (11.15x)", "width-d3-dose2"),
+    ):
+        try:
+            value = _cell_deltas(profile, shards, "adaptive", "null")
+            cell_edge = _cell_deltas(profile, shards, "adaptive", "random")
+            cell_pool = _cell_deltas(profile, shards, "random", "null")
+        except Exception:  # a committed 384-seed cell read at this arm's n
+            continue
+        value_mean = sum(value) / len(value)
+        edge_cell = sum(cell_edge) / len(cell_edge)
+        pool_cell = sum(cell_pool) / len(cell_pool)
+        cell_ratio = abs(edge_cell) / pool_cell if pool_cell else float("inf")
+        print(
+            f"  {label:<34} value {value_mean:+.6f}  edge {edge_cell:+.6f}  "
+            f"pool {pool_cell:+.6f}  ratio {cell_ratio:.3f}"
+        )
+    return 0
+
+
 def dose3_spread_verdict(shards: int, alpha: float) -> int:
     """Section 5.62's primary, predictions and branches: the crossing off-policy.
 
@@ -2775,6 +2938,12 @@ def main() -> int:
     )
     dose5_p.add_argument("--shards", type=int, required=True)
     dose5_p.add_argument("--alpha", type=float, default=ALPHA)
+    dose6_p = sub.add_parser(
+        "dose6-verdict",
+        help="section 5.71: the second cell inside the crossing rule's ratio window",
+    )
+    dose6_p.add_argument("--shards", type=int, required=True)
+    dose6_p.add_argument("--alpha", type=float, default=ALPHA)
     spread_p = sub.add_parser(
         "dose3-spread-verdict",
         help="section 5.62: the crossing dose under the other candidate policy",
@@ -2831,6 +3000,8 @@ def main() -> int:
         return dose4_verdict(args.shards, args.alpha)
     if args.command == "dose5-verdict":
         return dose5_verdict(args.shards, args.alpha)
+    if args.command == "dose6-verdict":
+        return dose6_verdict(args.shards, args.alpha)
     if args.command == "dose3-spread-verdict":
         return dose3_spread_verdict(args.shards, args.alpha)
     if args.command == "depth8-verdict":
