@@ -4,7 +4,6 @@
 .omo/
 .codegraph
 .freebuff/
-AGENTS.md
 .project_id
 *.egg-info/
 __pycache__/
