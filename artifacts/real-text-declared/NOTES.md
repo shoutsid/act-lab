@@ -142,3 +142,92 @@ does not settle text beyond TinyStories. It does not authorize Gate 5.
 
 Runner/pusher: `scripts/push_real_text_declared.py`. Registration pins:
 `tests/test_real_text_declared.py`.
+
+---
+
+## Section 5.72 - the declared-scale pool term (registered 2026-11-15, before the first row)
+
+### Why this block exists
+
+Section 5.70 measured `adaptive - random` at the declared shape and landed in branch **C**:
+**9 of 12**, mean **`-0.013136`** nats, exact one-sided p **`0.072998`** against the 10-of-12
+bar, so the controller's edge was **not demonstrated**. It did not measure the other half of
+the decomposition:
+
+    adaptive - null = (adaptive - random) + (random - null).
+
+Without `random - null`, the 9-of-12 cannot be attributed. It is consistent with a controller
+that helps, and equally with mutation-in-general helping while the controller adds nothing -
+the second reading is exactly what the dev-fidelity null arm found (**0 of 12** for mutation
+against doing nothing, mean `+0.037768`). This block buys the missing term at the same seeds,
+same shape, same stream, same initialization identity and same data schedule.
+
+### The question
+
+At the declared shape, on real text, does matched random churn beat doing nothing?
+`random - null`, paired within seed; **negative favors mutation**, positive favors null.
+
+### Design
+
+| | |
+|---|---|
+| **Seeds** | **15036-15047** (the twelve §5.70 seeds), one `null` arm each |
+| **Null arm** | no probe, no mutation, no rebuild; `search_flops == 0`, `mutation_count == 0` |
+| **Random rows** | reused from §5.70, not re-run: `artifacts/real-text-declared/kernel/*/seed-*.json` |
+| **Pairing** | `V0SessionConfig` forces `arms=("null",)` to run alone, but the null arm shares the random arm's identity by construction: `arm_seed = seed * 10 + 1` for both, and the training stream is `seed ^ 0x5EED` for both, through the same `WindowSampler` and the same declared config |
+| **Shape** | declared 285M total / 134M active, batch 2 x context 2048, 6000 steps = **24,576,000 tokens**, fp16 on one T4 x2 |
+| **Stream** | `sid123123234/act-lab-tinystories-tokens` (`tokens.npy` + `val-tokens.npy`) |
+| **Treatment** | §5.47 rebuild pair carried on every arm (`preserve_router_on_rebuild=True`, `new_expert_initialization="clone"`); inert for a null arm, recorded anyway |
+| **Venue** | Kaggle GPU, three waves of four seeds (`act-realtext-null-a/b/c`), same scheduling split as §5.70 |
+| **Primary** | paired sign test, `random < null` on final loss, **10 of 12** bar; exact one-sided p **`79/4096 = 0.019287`** |
+| **Secondary** | mean `random - null` (negative favors mutation), paired SD, and the same contrast for `adaptive - null` as descriptive context |
+
+### Declared prediction and outcomes
+
+**Prediction, fixed before the first row.** The pool term does **not** clear the bar: random
+wins **at most 5 of 12**. It follows from the dev null arm's 0/12 and from the width pilot's
+positive pool term (`+0.037768`, mutation worse); the declared random arm's three blind events
+are a small dose against the same null trajectory.
+
+| outcome | reading | consequence |
+|---|---|---|
+| **1: random wins >= 10/12** | mutation itself pays at declared scale | §5.70's 9/12 cannot be attributed to the controller alone: the matched random control also beats doing nothing. Gate 4's quality premise stays withheld; nothing downstream follows. |
+| **2: random wins <= 2/12** | mutation itself does not pay at declared scale | §5.70's 9/12 is the controller's edge over a control that is no better than doing nothing - a mechanism reading, not a demonstration. It is still short of its 10/12 bar; no Gate 5. |
+| **3: 3-9 wins** | the pool term is indeterminate | report both terms side by side; no mechanism claim; Gate 4 stays withheld. |
+
+This is a **decomposition, not a gate**. No outcome clears §5.70's branch C, authorizes Gate
+5, or reopens the closed width programme. The 10/12 bar is the campaign's own, not a new one.
+
+### Cost and storage
+
+Twelve single-arm seeds at §5.70's measured **1.47-1.78 h per seed** (the paired block's wall
+was per arm because both arms trained concurrently) is **~19-20 GPU-hours**, inside the fresh
+30 h week. Three kernel starts and model builds add <= 0.75 h. **No checkpoints are published**
+and no dataset is restored: the rows are small JSON files in the kernel output, so the block
+adds nothing to the private-dataset storage wall. Zero TPU-hours and zero local experiment
+compute; the local steps are pytest, staging and the statistics over the fetched rows.
+
+### Provenance
+
+The null rows will name the code revision the kernel mounted. The reader refuses a partial
+block and refuses rows from more than one revision. The §5.70 random rows are read from the
+committed tree and must all carry `8fe7bbf`; the null rows must all carry one revision of their
+own. The summary is `artifacts/study-summaries/real-text-null-12.json`.
+
+### What this does not do
+
+It does not re-run §5.70, measure a new adaptive arm, or add a second text sample: the twelve
+seeds share the same ~40.04M-token stream, and the declared vocabulary still exceeds the
+stream's id range, exactly as §5.70 records. It does not settle text beyond TinyStories and it
+does not authorize Gate 5.
+
+### Evidence this block will leave
+
+- per-seed rows: `artifacts/real-text-null/kernel/<wave>/seed-<n>.json`;
+- the fetched summary and log in the same tree;
+- the reading: `artifacts/study-summaries/real-text-null-12.json`, written only after all
+twelve rows are fetched, with every statistic recomputed from the rows;
+- the report section and the status entry, added with the reading.
+
+Runner/pusher: `scripts/push_real_text_null.py`; reader:
+`scripts/summarize_real_text_null.py`. Registration pins: `tests/test_real_text_null.py`.
