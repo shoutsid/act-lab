@@ -1,5 +1,23 @@
 # ACT Implementation Status
 
+## Section 5.71 lands shut and out of band: the 4.29x cell does not narrow the ratio window (2026-11-15)
+
+§5.71's second interior placement ran on 2026-11-11 and completed all **576 seeds** across 20 CPU
+shards with no failed shard. Depth 3, width 59 (**131,570** parameters, 4.29x) reads **291/576**
+against the 315 bar: mean `-0.007948`, exact one-sided p **`0.4175`**, decomposition edge
+**`-0.296298`**, pool **`+0.288350`**, ratio **`1.0276`**. The gate is shut, and both declared
+predictions missed - the ratio band `[1.08, 1.28]` and the win forecast `[312, 336]`.
+
+| | |
+|---|---|
+| **Registered branch** | **shut, out of band**: the price window narrows to **(131,570, 140,422]**, but the ratio interpolation missed and the ratio window does not narrow. |
+| **The ladder** | `310/576` at 4.01x (ratio `1.0959`), **291/576** at 4.29x (`1.0276`), `338/576` at 4.58x (`1.2575`). Non-monotone; the 4.58x open cell stands, but the smooth-rise reading is not supported. |
+| **What it changes** | The price window is halved by the gate reading; the ratio window does not narrow. The literal lower shut bracket is now `1.0276`, so the threshold lies in `(1.0276, 1.2575]`, wider than the committed `[1.10, 1.26]`. |
+| **Cost and venue** | Kaggle CPU, kernel `act-width-dose6`, 20 shards, ~15 min, **zero GPU-hours**; no local experiment compute. |
+| **Provenance** | The summary's `code_revision` is `null`; the mounted code dataset was last published 2026-11-09T15:26Z, before the 2026-11-11 run. Pin that revision before treating the summary as pinned. |
+
+Recorded in report §5.71 and summary `artifacts/study-summaries/width-d3-dose6-576.json`.
+
 ## The declared-shape real-text block reads 9 of 12: the prediction missed, the bar did not clear (2026-11-09)
 
 Section 5.70 moved Gate 4's withheld quality premise off the synthetic floor: twelve paired

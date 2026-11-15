@@ -8890,7 +8890,7 @@ to the contrast: same seeds, same revision, same data.**What it does not do.** I
 needs its own twelve null seeds and a second GPU week; it does not clear Gate 4's quality premise or
 authorize Gate 5; and it does not settle text beyond TinyStories.
 
-### 5.71 The second interior cell: width 59 bisects the window 5.69 left open (REGISTERED 2026-11-09 - run in flight)
+### 5.71 The second interior cell: width 59 lands shut and out of band, so the ratio window does not narrow (RAN 2026-11-11 - summary `width-d3-dose6-576.json`)
 
 **Why this exists.** §5.69 placed one cell inside §10.1's ratio window and the gate opened at 4.58x:
 **338/576**, mean `-0.069389`, edge `-0.338858`, pool `+0.269470`, ratio **1.2575**. The 4.01x rung
@@ -8941,8 +8941,28 @@ absolute loss and the value the gate reports is escape from that collapse. The c
 descriptive in this family's convention while P1 is a test on its own cell.
 
 **Cost.** ~1.58 s/seed at depth 3, so 576 seeds is **~15.2 min** of single-thread CPU across 20 shards -
-no GPU quota. The summary will be `artifacts/study-summaries/width-d3-dose6-576.json`.
+no GPU quota. The summary is `artifacts/study-summaries/width-d3-dose6-576.json`.
 
+**Outcome (run 2026-11-11, 576 seeds, 20 shards, no failed shard). Registered branch: shut and out of
+band.** The cell reads **291/576** against the 315 bar (mean `-0.007948`, exact one-sided p
+`0.4175`); its decomposition is edge `-0.296298`, pool `+0.288350`, ratio **1.0276**. Both declared
+predictions missed: the ratio band was `[1.08, 1.28]` and the win forecast `[312, 336]`, and the cell
+landed below both. So the gate's own reading still narrows the price window to
+**(131,570, 140,422]**, but the ratio interpolation missed and the ratio window does not narrow.
+
+The width ladder is therefore **not monotone** at these three doses: `310/576` at 4.01x (ratio
+`1.0959`), `291/576` at 4.29x (`1.0276`), `338/576` at 4.58x (`1.2575`). The 4.58x open cell stands -
+its shard record is unchanged - but the smooth-rise reading this cell was registered to test is not
+supported, and the ratio's lower shut bracket is now **1.0276**, not the old `1.10`; taken literally
+the threshold lies in **(1.0276, 1.2575]**, which is wider than the committed `[1.10, 1.26]`. The
+registered branch's "does not narrow" is the conservative statement; the price window is what this
+cell genuinely halves.
+
+**Provenance note.** The summary's `code_revision` is `null`, although the registration said it would
+be pinned at push. The kernel mounts the code dataset's latest version at start; the dataset was last
+published **2026-11-09T15:26Z**, before this 2026-11-11 run, so the bytes are the 2026-11-09 version
+rather than an unknown tree. The revision string still has to be read from that dataset version before
+the summary is treated as pinned; the statistics themselves recompute from the fetched per-seed rows.
 
 ## 6. Reproducibility
 
@@ -9639,6 +9659,7 @@ Written as a ratio of the two terms, the committed widths and depths fall into a
 | `depth3` (5.15) | 0.76x | `-0.1022` | `+0.1068` | 0.96 | closed |
 | `width-d3-equal` (5.48) | 1.02x | `-0.1307` | `+0.1484` | 0.88 | closed |
 | `width-d3-dose` (5.49) | 2.87x | `-0.2438` | `+0.3053` | 0.80 | closed |
+| `width-d3-dose6` (5.71) | 4.29x | `-0.2963` | `+0.2884` | **1.03** | closed - out of band |
 | `width-d3-dose4` (5.61) | 4.01x | `-0.3263` | `+0.2977` | **1.10** | closed - mean crossed, bar not |
 | `width-d3-dose5` (5.69) | 4.58x | `-0.3389` | `+0.2695` | **1.26** | **open** |
 | `width-d3-dose3` (5.60) | 5.66x | `-0.3598` | `+0.2318` | **1.55** | **open** |
@@ -9663,6 +9684,15 @@ predicted by either, and the interval `[1.10, 1.37]` was bracketed by the doses 
 ratio **1.2575**, so the interval narrows to `[1.10, 1.26]` - and the arm's declared shut-gate
 prediction missed, which is what says the threshold sits below the bracketing cells rather than at
 their midpoint.
+
+**The second interior placement missed the interpolation (5.71, added 2026-11-15).** Width 59 at
+depth 3 (131,570 parameters, 4.29x) reads **291/576**, mean `-0.007948`, edge `-0.296298`, pool
+`+0.288350`, ratio **1.0276** - shut, and below both declared bands. The price window narrows to
+**(131,570, 140,422]**, but the ratio window does not: the new shut cell's ratio (`1.0276`) is below
+the old lower bound (`1.10`), so the literal bracket is now **(1.0276, 1.2575]** and the 5.71 branch
+takes the conservative reading that the ratio window does not narrow. The three dose-adjacent ratios
+are `1.0959`, `1.0276`, `1.2575`, so the smooth-rise forecast is not supported across them; the 4.58x
+open cell itself is unchanged.
 
 **And it has had its first out-of-policy test (5.62, added 2026-09-21).** Every cell in the table
 above is prefix-policy, so the crossing dose was re-run under `spread`: the gate opens again
