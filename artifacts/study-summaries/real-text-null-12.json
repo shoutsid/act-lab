@@ -1,0 +1,275 @@
+{
+  "alpha": 0.05,
+  "built_in_checks": {
+    "all_twelve_seeds_present": true,
+    "declared_bar_matches_exact_binomial": true,
+    "final_loss_is_the_held_out_validation_loss": true,
+    "null_arm_only_in_every_row": true,
+    "null_books_no_mutations": true,
+    "null_books_no_search_flops": true,
+    "one_edge_code_revision": true,
+    "one_null_code_revision": true,
+    "three_events_on_the_registered_steps": true
+  },
+  "caveats": [
+    "the twelve seeds share one ~40.04M-token stream against 24.576M per seed: each draws its own windows from the same sampler seed, so this is not twelve independent text samples",
+    "the declared vocabulary is 32768 while the stream's ids stop at 8191, so 24576 embedding rows never train; identical for both terms, and absolute losses are not comparable to the real-LM model's 8192-vocab readings",
+    "section 5.70's wave c exists as two versions and its three losses all sit in wave c; this reader inherits that provenance fact and does not treat the twelve pairs as exchangeable"
+  ],
+  "code_revision": "825e8e9e244bf39fbb58d2e9405892175c4efcf4",
+  "config": {
+    "arms": "null",
+    "batch_size": 2,
+    "context_size": 2048,
+    "data_path": "/kaggle/input/datasets/sid123123234/act-lab-tinystories-tokens/tokens.npy",
+    "new_expert_initialization": "clone",
+    "preserve_router_on_rebuild": true,
+    "probe_candidate_policy": "spread",
+    "total_steps": 6000,
+    "val_data_path": "/kaggle/input/datasets/sid123123234/act-lab-tinystories-tokens/val-tokens.npy"
+  },
+  "declared": {
+    "batch_size": 2,
+    "context_size": 2048,
+    "shape": "285M total / 134M active",
+    "tokens_per_arm": 24576000,
+    "total_steps": 6000,
+    "vocab_size": 32768
+  },
+  "declared_bar_wins": 10,
+  "decomposition": {
+    "edge_term": {
+      "binomial_p": 0.072998046875,
+      "mean_delta": -0.013136086364587149,
+      "pairs": 12,
+      "sample_sd": 0.0225742467914487,
+      "term": "adaptive - random",
+      "ties": 0,
+      "wins": 9
+    },
+    "identity": "adaptive - null = (adaptive - random) + (random - null)",
+    "pool_term": {
+      "mean_delta": -0.00260754923025767,
+      "sample_sd": 0.01554918083552442,
+      "term": "random - null"
+    },
+    "value_term": {
+      "binomial_p": 0.072998046875,
+      "mean_delta": -0.015743635594844818,
+      "pairs": 12,
+      "sample_sd": 0.022181613352405035,
+      "term": "adaptive - null",
+      "ties": 0,
+      "wins": 9
+    }
+  },
+  "edge_code_revision": "8fe7bbff1b3f1e10e08260e6c434e43a21085a83",
+  "kind": "real-text-declared-5.72",
+  "observed": {
+    "null_active_parameters": [
+      134341632,
+      134341632
+    ],
+    "null_parameters": [
+      285336576,
+      285336576
+    ],
+    "null_wall_hours": [
+      1.5061734048525492,
+      1.6588589042425155,
+      19.17859043167697
+    ]
+  },
+  "per_seed": [
+    {
+      "adaptive_loss": 1.9187630414962769,
+      "null_loss": 1.9374061524868011,
+      "null_mutations": 0,
+      "null_search_flops": 0,
+      "null_wall_seconds": 5833.449326038361,
+      "pool_delta": 0.009734541177749634,
+      "random_loss": 1.9471406936645508,
+      "random_mutations": 3,
+      "random_search_flops": 3424038912,
+      "seed": 15036,
+      "value_delta": -0.018643110990524292
+    },
+    {
+      "adaptive_loss": 1.8734950721263885,
+      "null_loss": 1.9226691126823425,
+      "null_mutations": 0,
+      "null_search_flops": 0,
+      "null_wall_seconds": 5839.018203735352,
+      "pool_delta": -0.015336841344833374,
+      "random_loss": 1.9073322713375092,
+      "random_mutations": 3,
+      "random_search_flops": 3457609728,
+      "seed": 15037,
+      "value_delta": -0.04917404055595398
+    },
+    {
+      "adaptive_loss": 1.9296390116214752,
+      "null_loss": 1.9664641320705414,
+      "null_mutations": 0,
+      "null_search_flops": 0,
+      "null_wall_seconds": 5822.960469722748,
+      "pool_delta": -0.00497281551361084,
+      "random_loss": 1.9614913165569305,
+      "random_mutations": 3,
+      "random_search_flops": 3474395136,
+      "seed": 15038,
+      "value_delta": -0.03682512044906616
+    },
+    {
+      "adaptive_loss": 1.8978799879550934,
+      "null_loss": 1.9113790094852448,
+      "null_mutations": 0,
+      "null_search_flops": 0,
+      "null_wall_seconds": 5813.353954553604,
+      "pool_delta": 0.004468947649002075,
+      "random_loss": 1.9158479571342468,
+      "random_mutations": 3,
+      "random_search_flops": 3390468096,
+      "seed": 15039,
+      "value_delta": -0.013499021530151367
+    },
+    {
+      "adaptive_loss": 1.9083026349544525,
+      "null_loss": 1.9315816760063171,
+      "null_mutations": 0,
+      "null_search_flops": 0,
+      "null_wall_seconds": 5614.6433799266815,
+      "pool_delta": -0.013313770294189453,
+      "random_loss": 1.9182679057121277,
+      "random_mutations": 3,
+      "random_search_flops": 3424038912,
+      "seed": 15040,
+      "value_delta": -0.023279041051864624
+    },
+    {
+      "adaptive_loss": 1.8787565529346466,
+      "null_loss": 1.9235841631889343,
+      "null_mutations": 0,
+      "null_search_flops": 0,
+      "null_wall_seconds": 5422.224257469177,
+      "pool_delta": 0.0015890896320343018,
+      "random_loss": 1.9251732528209686,
+      "random_mutations": 3,
+      "random_search_flops": 3407253504,
+      "seed": 15041,
+      "value_delta": -0.04482761025428772
+    },
+    {
+      "adaptive_loss": 1.9479622840881348,
+      "null_loss": 1.9443894028663635,
+      "null_mutations": 0,
+      "null_search_flops": 0,
+      "null_wall_seconds": 5426.637852668762,
+      "pool_delta": 0.016059786081314087,
+      "random_loss": 1.9604491889476776,
+      "random_mutations": 3,
+      "random_search_flops": 3457609728,
+      "seed": 15042,
+      "value_delta": 0.0035728812217712402
+    },
+    {
+      "adaptive_loss": 1.9087563455104828,
+      "null_loss": 1.9308798611164093,
+      "null_mutations": 0,
+      "null_search_flops": 0,
+      "null_wall_seconds": 5429.606151819229,
+      "pool_delta": -0.009268462657928467,
+      "random_loss": 1.9216113984584808,
+      "random_mutations": 3,
+      "random_search_flops": 3390468096,
+      "seed": 15043,
+      "value_delta": -0.022123515605926514
+    },
+    {
+      "adaptive_loss": 1.9194625318050385,
+      "null_loss": 1.9273423552513123,
+      "null_mutations": 0,
+      "null_search_flops": 0,
+      "null_wall_seconds": 5971.892055273056,
+      "pool_delta": -0.04071694612503052,
+      "random_loss": 1.8866254091262817,
+      "random_mutations": 3,
+      "random_search_flops": 3373682688,
+      "seed": 15044,
+      "value_delta": -0.007879823446273804
+    },
+    {
+      "adaptive_loss": 1.9128214716911316,
+      "null_loss": 1.8916139900684357,
+      "null_mutations": 0,
+      "null_search_flops": 0,
+      "null_wall_seconds": 5955.881471633911,
+      "pool_delta": 0.011941105127334595,
+      "random_loss": 1.9035550951957703,
+      "random_mutations": 3,
+      "random_search_flops": 3407253504,
+      "seed": 15045,
+      "value_delta": 0.021207481622695923
+    },
+    {
+      "adaptive_loss": 1.9557970464229584,
+      "null_loss": 1.9384936392307281,
+      "null_mutations": 0,
+      "null_search_flops": 0,
+      "null_wall_seconds": 5962.983693122864,
+      "pool_delta": 0.0025216639041900635,
+      "random_loss": 1.9410153031349182,
+      "random_mutations": 3,
+      "random_search_flops": 3424038912,
+      "seed": 15046,
+      "value_delta": 0.017303407192230225
+    },
+    {
+      "adaptive_loss": 1.8627473711967468,
+      "null_loss": 1.8775034844875336,
+      "null_mutations": 0,
+      "null_search_flops": 0,
+      "null_wall_seconds": 5950.274738073349,
+      "pool_delta": 0.0060031116008758545,
+      "random_loss": 1.8835065960884094,
+      "random_mutations": 3,
+      "random_search_flops": 3424038912,
+      "seed": 15047,
+      "value_delta": -0.014756113290786743
+    }
+  ],
+  "primary": {
+    "bar": 10,
+    "binomial_p": 0.80615234375,
+    "consequence": "report both terms side by side; no mechanism claim; Gate 4 stays withheld.",
+    "max_delta": 0.016059786081314087,
+    "mean_delta": -0.00260754923025767,
+    "min_delta": -0.04071694612503052,
+    "outcome": "3",
+    "pairs": 12,
+    "passes": false,
+    "reading": "the pool term is indeterminate",
+    "sample_sd": 0.01554918083552442,
+    "term": "random - null",
+    "ties": 0,
+    "wins": 5
+  },
+  "protocol": "declared shape on the real TinyStories stream, random churn versus doing nothing paired within seed; random rows from section 5.70, null rows trained here",
+  "record_type": "study-summary",
+  "report_section": "5.72",
+  "seeds": [
+    15036,
+    15037,
+    15038,
+    15039,
+    15040,
+    15041,
+    15042,
+    15043,
+    15044,
+    15045,
+    15046,
+    15047
+  ],
+  "summary_note": "Declared-scale pool term (report section 5.72), seeds 15036-15047. The null rows were trained as a separate single-arm session; the pairing is valid because the null and random arms share arm_seed = seed * 10 + 1 and training stream seed ^ 0x5EED. Every quoted statistic recomputes from the embedded rows; the p-value is the exact one-tailed binomial sign test at the campaign's 10-of-12 bar."
+}

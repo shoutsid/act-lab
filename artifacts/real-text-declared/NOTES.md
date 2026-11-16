@@ -231,3 +231,26 @@ twelve rows are fetched, with every statistic recomputed from the rows;
 
 Runner/pusher: `scripts/push_real_text_null.py`; reader:
 `scripts/summarize_real_text_null.py`. Registration pins: `tests/test_real_text_null.py`.
+
+## The reading (2026-11-16)
+
+All twelve null rows trained and fetched from one revision **`825e8e9e244b`**, no failures, walls
+**1.506-1.659 h** per seed, **19.179 GPU-hours** against the registered ~19-20. Every built-in check
+is true: twelve seeds, one null revision, null-only arms, zero search FLOPs, zero mutations, three
+events on the registered steps, and `final_loss == validation_loss`.
+
+`random - null` won **5 of 12** (losses 7, no ties), mean **`-0.002608`** nats, paired SD
+**`0.015549`**, exact one-sided p **`0.806152`**. That is registered **outcome 3 - indeterminate**:
+the pool term is indistinguishable from zero in both mean and sign, so §5.70's 9/12 cannot be
+attributed to the controller alone, and mutation in general is not shown to pay either. The declared
+prediction ("random at most 5 of 12") was hit exactly at its boundary; the outcome bands put 5 in
+the 3-9 interval, so the reading does not become a mechanism result.
+
+| term | wins | mean (nats) | SD | exact p |
+|---|---|---|---|---|
+| `adaptive - random` (§5.70) | 9/12 | `-0.013136` | `0.022574` | `0.072998` |
+| `random - null` (§5.72) | 5/12 | `-0.002608` | `0.015549` | `0.806152` |
+| `adaptive - null` (sum) | 9/12 | `-0.015744` | `0.022182` | `0.072998` |
+
+The reading is written to `artifacts/study-summaries/real-text-null-12.json`. It does not clear
+§5.70's branch C, authorize Gate 5, or reopen the width programme.

@@ -1,8 +1,8 @@
 # Adaptive Computational Topology — Research Report
 
 Status: the narrative report for the whole program to date - the factor map (section 3, Gate 3),
-the pre-registered study series (section 5, 106 subsections), the substrate audit (section 9) and
-the synthesis (section 10). **Updated: 2026-11-09** - sections 5.48-5.59 close the covariate
+the pre-registered study series (section 5, 107 subsections), the substrate audit (section 9) and
+the synthesis (section 10). **Updated: 2026-11-16** - sections 5.48-5.59 close the covariate
 programme (parameter count, layer width, expert count and total compute) and then measure the
 depth axis itself, out to six rungs above its onset, 5.60 and 5.61 bisect the one window
 that closure left open (the width axis's gate between 2.87x and 11.15x) to 1.97x and then 1.41x, 5.62
@@ -16,7 +16,9 @@ pilot's missing null arm - the graft never pays, 0 of 12, recorded descriptively
 extra event in the null records, 5.69 places a dose inside the crossing rule's ratio window, the one
 interval §10.1 left untested, and 5.70 carries the withheld quality premise to the real stream at the
 declared shape - 9 of 12, the declared prediction missed and the 10-of-12 bar not cleared. 5.71
-registers the second cell inside the ratio window 5.69 left open, before its first shard. Section 10
+registers the second cell inside the ratio window 5.69 left open, before its first shard, and 5.72
+measures the pool term 5.70 left out at the same declared-scale seeds - random churn against doing
+nothing, 5 of 12, indeterminate. Section 10
 is re-read against that evidence. The declared Gate-4 block is complete for all three queues
 (15024-15035) and its pre-registered verdict is `PASS_COST_ONLY_NO_DEMONSTRATED_EDGE`: a cost
 pass with no demonstrated quality edge. Separately, TPU probe v6 completed with a registered **PORT** decision. That is a
@@ -38,7 +40,7 @@ the defects found along the way).
 
 ## Contents
 
-A reader looking for one thing rather than all of it: the top-level sections, then section 5's 106
+A reader looking for one thing rather than all of it: the top-level sections, then section 5's 107
 subsections grouped by what they answer. Section 9 and section 10 are the two reading paths worth
 taking first - 9 is the audit that changed the interpretation, and 10 is the current state.
 
@@ -52,7 +54,7 @@ taking first - 9 is the audit that changed the interpretation, and 10 is the cur
 | **5.21-5.34** | The mid-training penalty and the prune-target chain: the penalty's arm-genericity (§5.22), optimizer history against the architecture change (§5.23), the discarded routing head (§5.24), prune against grow (§5.25), the freshly drawn expert (§5.26), cloning's two effects (§5.27-§5.28), the discovery path (§5.29-§5.30), and the powered prune-target studies (§5.31-§5.34). |
 | **5.35-5.40** | The declared path: defects found by reading rather than by a study (§5.35), dev-scale evidence on the real token stream (§5.36), the measured liveness contract (§5.37), whether the rebuild treatment transfers (§5.38), churn harm as a property of churn (§5.39), and the deployed configuration against the do-nothing arm (§5.40). |
 | **5.41-5.47** | Audit-derived corrections and the Gate 4 registration: the tolerance band's scale (§5.41), the clause a partial run made unfireable (§5.42), the verdict-path rehearsal (§5.43), the one-directional quality clause (§5.44), the suite's cost (§5.45), the launch path's missing rebuild treatment (§5.46), and the amendment that registers it (§5.47). |
-| **5.48-5.71** | The covariate programme, in the order it closed: layer width (§5.48-§5.50), the training budget (§5.51-§5.52), expert count (§5.53), total compute (§5.54), the depth dose with its four rungs above it (§5.55-§5.59), the two width bisections that halve the gate window the width programme left open and then test where the edge's maximum is reached (§5.60-§5.61), the crossing dose under the family's other candidate policy (§5.62), the Gate-5 transfer path with its fresh-versus-resumed check (§5.63), the gate chain itself, declared while gates 5-7 are still prose (§5.64), the re-reservation of the declared block after its first four seeds were found to have run the pre-amendment rebuild (§5.65), and the dev-fidelity anchors for the two withholding clauses that had none, registered before the declared verdict lands (§5.66), the development-fidelity width pilot that the design note ordered before any declared width block (§5.67), and the null arm that measures that pilot's pool term, recorded descriptively after one inert extra event in the null records (§5.68), the dose placed inside §10.1's ratio window to locate its threshold (§5.69), the declared-shape real-text block that carries the withheld quality premise onto the real stream and lands in branch C, 9 of 12 (§5.70), and the second interior placement that bisects the width window 5.69 left open (§5.71). |
+| **5.48-5.72** | The covariate programme, in the order it closed: layer width (§5.48-§5.50), the training budget (§5.51-§5.52), expert count (§5.53), total compute (§5.54), the depth dose with its four rungs above it (§5.55-§5.59), the two width bisections that halve the gate window the width programme left open and then test where the edge's maximum is reached (§5.60-§5.61), the crossing dose under the family's other candidate policy (§5.62), the Gate-5 transfer path with its fresh-versus-resumed check (§5.63), the gate chain itself, declared while gates 5-7 are still prose (§5.64), the re-reservation of the declared block after its first four seeds were found to have run the pre-amendment rebuild (§5.65), and the dev-fidelity anchors for the two withholding clauses that had none, registered before the declared verdict lands (§5.66), the development-fidelity width pilot that the design note ordered before any declared width block (§5.67), and the null arm that measures that pilot's pool term, recorded descriptively after one inert extra event in the null records (§5.68), the dose placed inside §10.1's ratio window to locate its threshold (§5.69), the declared-shape real-text block that carries the withheld quality premise onto the real stream and lands in branch C, 9 of 12 (§5.70), the second interior placement that bisects the width window 5.69 left open (§5.71), and the declared-scale pool term that completes 5.70's decomposition - random churn against doing nothing, 5 of 12, indeterminate (§5.72). |
 | **6-10** | Reproducibility (§6), the deliverables checklist (§7), figures (§8), the substrate audit (§9), and the synthesis (§10) - which reads this track against the architecture-search track. |
 
 Reproducibility at notebook fidelity (plan sections 39 and 104) now ships with
@@ -8964,6 +8966,74 @@ published **2026-11-09T15:26Z**, before this 2026-11-11 run, so the bytes are th
 rather than an unknown tree. The revision string still has to be read from that dataset version before
 the summary is treated as pinned; the statistics themselves recompute from the fetched per-seed rows.
 
+### 5.72 The declared-scale pool term is indeterminate: random churn is indistinguishable from doing nothing (RAN 2026-11-15, read 2026-11-16 - summary `real-text-null-12.json`)
+
+**What was asked.** §5.70 measured one half of the decomposition and left the other unmeasured:
+`adaptive - null = (adaptive - random) + (random - null)`. Its 9 of 12 for `adaptive - random`
+admits two readings - a controller that helps, or mutation in general helping while the controller
+adds nothing - and the development-fidelity null arm (§5.68) had found the second reading alone
+(mutation against doing nothing, **0 of 12**, mean `+0.037768`), so the missing term was not a
+formality. The registration (`artifacts/real-text-declared/NOTES.md`, §5.72, 2026-11-15) fixed the
+seeds, the pairing identity, the 10-of-12 bar (`0.019287`) and the prediction - random wins **at
+most 5 of 12** - before the first row, and its declared consequence is a decomposition rather than
+a gate.
+
+**Design.** Twelve `null` seeds **15036-15047**, one arm each, no probe, no mutation, no rebuild:
+`search_flops == 0` and `mutation_count == 0` on every row. The declared shape is unchanged -
+**285,336,576 total / 134,341,632 active** parameters, 6000 steps at batch 2 x context 2048
+(**24,576,000 tokens**), fp16 on a T4 x2, the real TinyStories stream, the §5.47 rebuild pair
+recorded but inert. The random rows are §5.70's, not re-run; the pairing is valid by construction,
+because the null and random arms share `arm_seed = seed * 10 + 1` and the training stream
+`seed ^ 0x5EED` through the same sampler and config. Three waves (`act-realtext-null-a/b/c`), four
+seeds each.
+
+**What ran.** All twelve rows, no failures, one code revision **`825e8e9e244b`**; walls
+**1.506-1.659 h** per seed, **19.179 h** total against the registered ~19-20 h. Every row records
+the declared shape, fp16, and the three events at **1500/3000/4500**. Wave c was pushed once, at
+16:51Z on 2026-11-15 after wave b reached `COMPLETE`; unlike §5.70's wave c it exists as one
+version, so this block carries no duplicate-run cost.
+
+**The reading.** Random beat null on **5 of 12** (losses 7, ties 0), mean `random - null`
+**`-0.002608`** nats, paired SD **`0.015549`**, exact one-sided p **`0.806152`**. The registered
+outcome is **3 - the pool term is indeterminate**: report both terms side by side, no mechanism
+claim, Gate 4 stays withheld. Per-seed deltas run from **`-0.040717`** (seed 15044) to
+**`+0.016060`** (seed 15042); the five negative signs are seeds 15037, 15038, 15040, 15043 and
+15044.
+
+The decomposition now closes:
+
+| term | wins | mean (nats) | paired SD | exact p |
+|---|---|---|---|---|
+| `adaptive - random` (§5.70) | 9/12 | `-0.013136` | `0.022574` | `0.072998` |
+| `random - null` (§5.72) | 5/12 | `-0.002608` | `0.015549` | `0.806152` |
+| `adaptive - null` (sum) | 9/12 | `-0.015744` | `0.022182` | `0.072998` |
+
+**The prediction held at its edge, and that is not a mechanism result.** The registration said
+random wins at most 5, and it won exactly 5. That is a boundary hit against a prediction whose
+outcome bands are `>= 10`, `<= 2` and `3-9`; it does not move the reading out of outcome 3. On the
+mean, mutation is marginally better than doing nothing; on the sign, it is better on five seeds of
+twelve. The honest statement is that the pool term is **indistinguishable from zero in both mean
+and sign**, so none of §5.70's 9/12 can be attributed to the controller alone, and mutation in
+general is not shown to pay either.
+
+**What it changes.** The declared-scale decomposition exists, which §5.70 explicitly left open. It
+does not clear §5.70's branch C, does not authorize Gate 5, and does not reopen the closed width
+programme. It also does not make §5.70's 9/12 a win: the value term is still short of the 10-of-12
+bar at `0.072998`.
+
+**Caveats.** The twelve seeds share one **~40.04M-token** stream against 24.576M per seed, so this
+is the declared *shape* on real text, not twelve independent text samples. The declared vocabulary
+is 32,768 while the stream's ids stop at 8,191, so 24,576 embedding rows never train - identical
+for both terms, and absolute losses are not comparable to the 8,192-vocab real-LM readings. The
+edge and null sides carry different code revisions (`8fe7bbf` and `825e8e9e`), as registered - they
+are separate sessions, each pinned - and §5.70's wave-c duplicate remains a provenance fact
+inherited by its rows.
+
+**Cost.** **19.179 GPU-hours** against the ~19-20 registered, inside the week's 30 h and with no
+TPU-hours and no local experiment compute. The reader is `scripts/summarize_real_text_null.py`; it
+refuses a partial block, more than one null revision, or a null row that booked search FLOPs or a
+mutation.
+
 ## 6. Reproducibility
 
 - Verdict machinery and experiment code: `src/act/evolution/`
@@ -9729,7 +9799,10 @@ decomposition above inherits that caveat, since all of them were read off prefix
   not a pooled estimate: at this real-text development fidelity, adaptive expert-capacity
   changes have not demonstrated value over doing nothing. §5.70 has since moved that test to the
   declared scale on the real stream: adaptive won **9/12** against matched churn, mean `-0.013136`
-  nats, short of the campaign's 10-of-12 bar, so the premise remains undemonstrated there too.
+  nats, short of the campaign's 10-of-12 bar, so the premise remains undemonstrated there too. §5.72 then measured the missing pool term at
+  the same seeds and shape: random beat null on **5/12**, mean `-0.002608` nats, exact p
+  `0.806152`, so mutation in general is indistinguishable from doing nothing and the 9/12
+  carries no mechanism reading.
   The result is still not established for other controllers or substrates. The evidence and the
   synthetic declared-scale loss floor are interpretation limits, not a change to the registered
   campaign's question.
@@ -9758,7 +9831,11 @@ inference from development fidelity. §5.70 ran twelve paired seeds at the decla
 shape on the real TinyStories stream: adaptive won **9/12**, mean `-0.013136` nats, paired SD
 `0.022574`, exact p `0.072998` against the 10-of-12 bar - branch **C, not demonstrated**. That
 misses the registration's prediction (at most 3/12) in direction but does not clear the bar,
-so the withholding is unchanged and nothing downstream is authorized. At development fidelity,
+so the withholding is unchanged and nothing downstream is authorized. §5.72 completed the
+same decomposition: `random - null` won **5/12**, mean `-0.002608`, exact p `0.806152`, so the
+pool term is indistinguishable from zero and the 9/12 is attributable neither to the controller
+alone nor to mutation in general. Outcome 3 applies: both terms side by side, no mechanism
+claim. At development fidelity,
 two fresh 12-seed blocks (§5.40 and §5.66) still favored the do-nothing arm 12/12 twice; the
 declared-scale synthetic primary's near-floor comparisons remain a separate, cost-side reading.
 The detailed covariate and depth history that follows is retained as the audit trail; queue
@@ -10014,3 +10091,49 @@ given" is no, on both axes that have been dosed - which is the reading this sect
 registered as the one that would settle whether (B) buys anything. It does not buy a
 better controller; what it would reach is the axis whose *substrate* effects are largest,
 which is a different (and still open) question.
+
+### 10.6 The closing synthesis: what the programme can defend, and what would reopen it
+
+**Why this section exists.** Every registered question on the live topology axis that the gate chain
+permits now has an answer, and the answers were produced under their own pre-registrations rather
+than chosen after the numbers. What follows is the claim the record supports, the claims it does
+not, and the condition under which the programme would reopen. It is a synthesis of committed
+results, not a new measurement.
+
+| claim | status | evidence |
+|---|---|---|
+| The declared-scale cost criterion passes | **established** | 0.0951% of training FLOPs against the 5% band, harm guard clear (§5.1, §10.2) |
+| Adaptive selection demonstrates a quality edge | **not established** | 6/12 against churn, 7/12 for the loss-blind control, null clause 9/12; `PASS_COST_ONLY_NO_DEMONSTRATED_EDGE` |
+| Adaptive beats matched churn on real text at the declared shape | **not established** | 9/12, mean `-0.013136`, exact p `0.072998` against the 10-of-12 bar (§5.70, branch C) |
+| Mutation in general pays at the declared shape | **indeterminate** | `random - null` 5/12, mean `-0.002608`, exact p `0.806152` (§5.72, outcome 3) |
+| The architecture track's width finding | **established independently** | width `-0.1843` nats pooled at 6 seeds; head effect `-0.0553` nats at wide width only, 12/12 pairs (findings §2c, §9) |
+| Adaptive control of width | **closed at development fidelity** | edge 1/12, pool 0/12; the declared 31.2 h block stays closed (width design note) |
+
+**What the programme's value turned out to be.** Across the toy family the reproducible quantity is
+the substrate's dependence on mutation, not the controller's skill: the controller's own edge is
+flat across the upper depth ladder (p `0.879` from depth 3 to 9; p `0.266` over the top rungs), while
+the churn term carries the improvement. At the declared shape the same decomposition was measured
+for the first time on real text, and neither term clears its bar. The defensible contribution is
+therefore a well-controlled **non-demonstration** of learned topology at the registered scale - not
+a proof of absence - beside a positive architecture finding about residual width. The two are
+different search spaces and are not in contradiction: the reachable gene (expert capacity) is the one
+the toy programme measures as inert or worse, and the gene that pays (width) was never shown
+controllable.
+
+**What would reopen it.** A genuinely new controller hypothesis, pre-registered on fresh seeds with
+its own bar and its own outcome bands; not more seeds on the 9/12 contrast, which would be optional
+stopping against a bar already read, and not Gate 5, which the gate chain requires Gate 4 to
+authorize. If the next step is a gate at all, the decision to make first is what Gate 5's
+"competitive" means - non-inferiority against a searched arm, or the same win threshold Gate 4
+applied - because that choice is the claim, and §5.64 deliberately left it open.
+
+**What this synthesis does not cover.** Other controllers, other substrates, text beyond TinyStories,
+and horizons or model sizes above the declared block. The 9/12 is one reading at one shape on one
+stream, and the width evidence is at ~100M parameters and 1,200 steps. Nothing here licenses an
+inference across those boundaries.
+
+**Operational close (2026-11-16).** No Kaggle session is live. GPU quota stands at **10.79 h of 30**
+and refreshes on the 21st, and no registered question fits it; TPU quota is unused because the
+port's container still fails authentication. The 5.72 rows are committed in
+`artifacts/study-summaries/real-text-null-12.json`; the kernel outputs are scratch. The remaining
+work is the record, not another run.

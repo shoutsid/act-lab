@@ -1,5 +1,31 @@
 # ACT Implementation Status
 
+## The declared-scale pool term is indeterminate: random churn is indistinguishable from doing nothing (2026-11-16)
+
+Section 5.72 measured the term §5.70 left out at the same declared-scale seeds: `random - null`, the
+second half of `adaptive - null = (adaptive - random) + (random - null)`. Twelve null seeds
+**15036-15047** at the declared **285M/134M** shape on the real TinyStories stream, one arm each, no
+probe, no mutation, no rebuild. All twelve rows fetched from one revision **`825e8e9e244b`**, no
+failures, walls **1.506-1.659 h**, **19.179 GPU-hours** against the registered ~19-20.
+
+Random won **5 of 12** (losses 7, no ties), mean **`-0.002608`** nats, paired SD **`0.015549`**,
+exact one-sided p **`0.806152`**. That is outcome **3 - the pool term is indeterminate**; the
+registered consequence is to report both terms side by side, make no mechanism claim, and keep Gate 4
+withheld. The registration predicted "at most 5 of 12" and the block read exactly 5 - a boundary
+hit, not a result that changes the outcome band.
+
+| | |
+|---|---|
+| **Block state** | 12/12 null rows, seeds 15036-15047, one revision `825e8e9e`; three waves `act-realtext-null-a/b/c`; wave c pushed once after b completed, no duplicate version. |
+| **The reading** | `random - null`: **5/12**, mean **`-0.002608`**, SD **`0.015549`**, p **`0.806152`**, outcome **3**, `passes: false`. |
+| **Decomposition** | `adaptive - random` **`-0.013136`** (9/12) + `random - null` **`-0.002608`** (5/12) = `adaptive - null` **`-0.015744`** (9/12, p `0.072998`). |
+| **Prediction** | Registered "random at most 5/12"; observed exactly 5. Held at its edge; it does not move the reading out of outcome 3. |
+| **Cost and venue** | Kaggle GPU kernels `act-realtext-null-a/b/c`, fp16 on one T4 x2; **19.179 h** total, inside the 30 h week; zero TPU-hours and zero local experiment compute. |
+| **Caveats** | The twelve seeds share one ~40.04M-token stream; the declared vocabulary is 32,768 against the stream's 8,191 ids; the edge and null sides carry different pinned revisions (`8fe7bbf` / `825e8e9e`); §5.70's wave-c duplicate provenance is inherited. |
+| **What it changes** | The declared-scale decomposition now exists, but neither of §5.70's readings is established: mutation in general is indistinguishable from doing nothing, and the 9/12 is still short of its bar. No Gate 5, no reopening of the width programme. |
+
+Recorded in report §5.72 and summary `artifacts/study-summaries/real-text-null-12.json`.
+
 ## Section 5.71 lands shut and out of band: the 4.29x cell does not narrow the ratio window (2026-11-15)
 
 §5.71's second interior placement ran on 2026-11-11 and completed all **576 seeds** across 20 CPU
