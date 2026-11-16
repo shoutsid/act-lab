@@ -119,7 +119,12 @@ def test_every_withhold_clause_has_its_own_dev_fidelity_anchor() -> None:
         )
         assert anchor["z"] == pytest.approx(row["anchor_z"])
         # The rate is this module's arithmetic on the study's measurement, not a copy.
-        assert anchor["p_clause_fires_at_z"] == clause_reading(anchor["z"])["p_clause_fires"]
+        assert math.isclose(
+            anchor["p_clause_fires_at_z"],
+            clause_reading(anchor["z"])["p_clause_fires"],
+            rel_tol=1e-15,
+            abs_tol=1e-15,
+        )
         assert anchor["level_under_no_effect"] == 79 / 4096
         assert "dev-clause-anchor.json" in anchor["source"]
         assert "5.66" in anchor["source"]

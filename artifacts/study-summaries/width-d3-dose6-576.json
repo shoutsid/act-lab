@@ -17,7 +17,7 @@
   "mutations_random_3": true,
   "null_search_flops_zero": true
  },
- "code_revision": null,
+ "code_revision": "d939843",
  "comparisons": {
   "adaptive_vs_null": {
    "binomial_p": 0.41749563811373536,

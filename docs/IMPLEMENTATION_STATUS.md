@@ -40,7 +40,7 @@ predictions missed - the ratio band `[1.08, 1.28]` and the win forecast `[312, 3
 | **The ladder** | `310/576` at 4.01x (ratio `1.0959`), **291/576** at 4.29x (`1.0276`), `338/576` at 4.58x (`1.2575`). Non-monotone; the 4.58x open cell stands, but the smooth-rise reading is not supported. |
 | **What it changes** | The price window is halved by the gate reading; the ratio window does not narrow. The literal lower shut bracket is now `1.0276`, so the threshold lies in `(1.0276, 1.2575]`, wider than the committed `[1.10, 1.26]`. |
 | **Cost and venue** | Kaggle CPU, kernel `act-width-dose6`, 20 shards, ~15 min, **zero GPU-hours**; no local experiment compute. |
-| **Provenance** | The summary's `code_revision` is `null`; the mounted code dataset was last published 2026-11-09T15:26Z, before the 2026-11-11 run. Pin that revision before treating the summary as pinned. |
+| **Provenance** | The summary is pinned to **`d939843`**, the commit the mounted code dataset was published from at 2026-11-09T15:26Z, before the 2026-11-11 run. |
 
 Recorded in report §5.71 and summary `artifacts/study-summaries/width-d3-dose6-576.json`.
 

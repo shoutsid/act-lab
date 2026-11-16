@@ -504,6 +504,9 @@ def test_the_aggregate_is_the_window_all_eight_ranks_stepped_in(tmp_path: Path) 
         torch=torch, xm=object(), devices=8, workers=8, steps=12, dtype="bf16",
         directory=tmp_path, run_rank=_fake_ranks(rows, recorded),
     )
+    # Threads append in completion order; the claim is that every rank was told its
+    # own ordinal, not that the scheduler finished them in rank order.
+    recorded.sort(key=lambda entry: entry["rank"])
 
     # The window: the earliest steady start to the latest steady finish.
     window = (1050.0 + 7 * 0.001) - 1000.0

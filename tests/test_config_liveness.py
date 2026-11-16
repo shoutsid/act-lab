@@ -254,6 +254,13 @@ V0_UNMEASURED = {
     "probe_data_source": "needs a real token stream; pinned by tests/test_v0_real_data.py",
     "declared": "a validation gate rather than a trajectory knob (guard below)",
     "device": "placement only (resolve_device), so a same-device flip is degenerate",
+    # The width policy is a single-arm session outside the declared protocol (the
+    # width programme closed at development fidelity); its knobs are exercised by
+    # tests/test_v0_session_width.py rather than by this table's paired arms.
+    "width_heads_added": "width-policy only; pinned by tests/test_v0_session_width.py",
+    "width_perturbation_scale": "width-policy only; pinned by tests/test_v0_session_width.py",
+    "width_accept_margin": "width-policy only; pinned by tests/test_v0_session_width.py",
+    "width_random_probability": "width-policy only; pinned by tests/test_v0_session_width.py",
 }
 
 V0_GUARDS = {

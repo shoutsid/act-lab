@@ -445,7 +445,7 @@ PROFILES: dict[str, dict] = {
     "width-d3-dose6": {
         "seeds": tuple(range(101576, 102152)),
         "overrides": {"depth": 3, "hidden_size": 59},
-        "run_revision": None,  # set from the code dataset revision at push
+        "run_revision": "d939843",  # the 2026-11-09T15:26Z code-dataset publish
         "report_section": "5.71",
         "per_cell_primary": True,
         "bonferroni_divisor": 3.0,

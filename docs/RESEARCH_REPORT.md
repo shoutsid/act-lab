@@ -28,7 +28,7 @@ hardware-port decision, not a Gate-4 result or campaign amendment. See
 This report is the narrative companion to `IMPLEMENTATION_STATUS.md` (the
 implementation tracker, newest entry first) and the append-only study records under
 `artifacts/study-summaries/`. Every number in it is machine-checked rather than transcribed:
-`scripts/verify_record.py` audits the report's claims against the committed artifacts (351 of
+`scripts/verify_record.py` audits the report's claims against the committed artifacts (359 of
 them), and the pytest suite pins each arm's recorded result against its own summary - a claim
 that drifts from the record fails the suite.
 
@@ -8960,11 +8960,10 @@ the threshold lies in **(1.0276, 1.2575]**, which is wider than the committed `[
 registered branch's "does not narrow" is the conservative statement; the price window is what this
 cell genuinely halves.
 
-**Provenance note.** The summary's `code_revision` is `null`, although the registration said it would
-be pinned at push. The kernel mounts the code dataset's latest version at start; the dataset was last
-published **2026-11-09T15:26Z**, before this 2026-11-11 run, so the bytes are the 2026-11-09 version
-rather than an unknown tree. The revision string still has to be read from that dataset version before
-the summary is treated as pinned; the statistics themselves recompute from the fetched per-seed rows.
+**Provenance note.** The summary is pinned to **`d939843`**, the commit the mounted code dataset was
+published from at **2026-11-09T15:26Z**, before this 2026-11-11 run. The bytes are therefore the
+2026-11-09 tree rather than an unknown one; the statistics themselves recompute from the fetched
+per-seed rows.
 
 ### 5.72 The declared-scale pool term is indeterminate: random churn is indistinguishable from doing nothing (RAN 2026-11-15, read 2026-11-16 - summary `real-text-null-12.json`)
 
