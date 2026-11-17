@@ -153,33 +153,127 @@ WORK_ROOT = Path("/kaggle/working/act-lab")
 #: must not drift - a test asserts they agree.
 STREAM_LOG_NAME = "session-stream.log"
 
-# --- The architecture-search horizon arm (ARCH_SEARCH_FINDINGS.md §3, §11) ---
-# The crossed depth x hidden_size factorial of ``arch-zoo-100m-v3-crossed``, run
-# 10x longer. Every design flag below is the one that arm's ledgers record, so
-# the candidate set is byte-identical (checked by ``--dry-run`` before the push
-# and asserted by ``verify_record.py`` once the ledgers land); only the training
-# length, the precision and the host differ - which is the arm's whole question.
-ARCHZOO_EXPERIMENT = "arch-zoo-100m-v3-crossed-horizon10x"
-ARCHZOO_KERNEL = "act-t4-archzoo"
+# --- The architecture-search horizon arms (ARCH_SEARCH_FINDINGS.md §3, §11) ---
+# One kernel mode, several registered arms. The mode was written for the crossed
+# horizon arm and is kept byte-compatible with it (every module constant below is
+# the first profile's value), while a later arm selects its profile through
+# ``ACT_ARCHZOO_ARM``. The profile is pinned into the pushed body by
+# ``kaggle_queue.stage``: a script kernel receives only ``code_file``, so an env
+# var exported on the pushing side would never reach the session.
+ARCHZOO_ARM_ENV = "ACT_ARCHZOO_ARM"
+ARCHZOO_DEFAULT_ARM = "crossed-horizon10x"
+ARCHZOO_ARMS: dict[str, dict[str, object]] = {
+    # The crossed depth x hidden_size factorial of ``arch-zoo-100m-v3-crossed``,
+    # run 10x longer. Every design flag is the one that arm's ledgers record, so
+    # the candidate set is byte-identical; only the training length, the precision
+    # and the host differ - which is the arm's whole question.
+    "crossed-horizon10x": {
+        "experiment": "arch-zoo-100m-v3-crossed-horizon10x",
+        "kernel": "act-t4-archzoo",
+        # One seed per T4. Seeds 42/43 are the crossed arm's own first two, so
+        # every 12,000-step row has a same-seed 1200-step fp32 row to pair with.
+        "seeds": (42, 43),
+        # 1200 is the same-precision anchor: fp16 losses are not comparable to the
+        # record's fp32 ones, so the decay is measured inside this arm.
+        "flat_steps": "1200,12000",
+        "precision": "fp16",
+        "assumed_tokens_per_s": 9_000.0,
+        "budget_hours": 12.0,
+        "deadline_hours": 11.0,
+        "design_args": (
+            "--design", "crossed",
+            "--cross-factors", "depth,hidden_size",
+            "--cross-replicates", "2",
+            "--match-target", "78000000",
+            "--match-tolerance", "0.05",
+            "--zoo-seed", "42",
+            "--context-size", "1024",
+            "--batch-size", "2",
+        ),
+    },
+    # The head-paired candidate set of ``arch-zoo-100m-v4-head-paired`` at 10x the
+    # training. Four fresh seeds, two per T4x2 session; the fourth is free because a
+    # session bills by the hour and the third seed would leave one card idle.
+    "head-horizon12k": {
+        "experiment": "arch-zoo-100m-v4-head-paired-horizon12k",
+        "kernel": "act-t4-archzoo-head",
+        "seeds": (54, 55, 56, 57),
+        "flat_steps": "12000",
+        "precision": "fp16",
+        "assumed_tokens_per_s": 9_000.0,
+        "budget_hours": 12.0,
+        "deadline_hours": 11.0,
+        "design_args": (
+            "--design", "head-paired",
+            "--head-counts", "8,16",
+            "--head-pairs", "4",
+            "--head-depths", "10",
+            "--match-target", "78000000",
+            "--match-tolerance", "0.05",
+            "--zoo-seed", "42",
+            "--context-size", "1024",
+            "--batch-size", "2",
+        ),
+    },
+    # The 400-step side of the screen-validity check: the horizon arm's own
+    # candidate set and seeds, bought short, to rank against its 12,000-step rows.
+    "screen-validity-400": {
+        "experiment": "arch-zoo-screen-validity-12k",
+        "kernel": "act-t4-archzoo-screen",
+        "seeds": (42, 43),
+        "flat_steps": "400",
+        "precision": "fp16",
+        "assumed_tokens_per_s": 9_000.0,
+        "budget_hours": 12.0,
+        "deadline_hours": 11.0,
+        "design_args": (
+            "--design", "crossed",
+            "--cross-factors", "depth,hidden_size",
+            "--cross-replicates", "2",
+            "--match-target", "78000000",
+            "--match-tolerance", "0.05",
+            "--zoo-seed", "42",
+            "--context-size", "1024",
+            "--batch-size", "2",
+        ),
+    },
+}
 TOKENS_DATASET_SLUG = "act-lab-tinystories-tokens"
-# One seed per T4: the sweep is single-process, so the second card is only used
-# by running a second seed beside the first. Seeds 42/43 are the crossed arm's
-# own first two, so every 12,000-step row has a same-seed 1200-step fp32 row in
-# the committed record to pair with.
-ARCHZOO_SEEDS = (42, 43)
-# 1200 is the same-precision anchor: fp16 losses are not comparable to the
-# record's fp32 ones, so the decay 1200 -> 12000 is measured inside this arm and
-# the anchor-vs-record gap measures the precision offset directly.
-ARCHZOO_FLAT_STEPS = "1200,12000"
-ARCHZOO_PRECISION = "fp16"
+
+def current_archzoo_arm(name: str | None = None) -> dict[str, object]:
+    """The selected arm's profile, by name, env var, or the first arm.
+
+    Read at call time rather than at import: the local driver selects an arm after
+    importing this module, while the pushed kernel body *is* this module and has the
+    name pinned into its ``__main__`` guard before the module is executed.
+    """
+    chosen = name or os.environ.get(ARCHZOO_ARM_ENV, ARCHZOO_DEFAULT_ARM)
+    try:
+        return ARCHZOO_ARMS[chosen]
+    except KeyError:
+        raise SystemExit(
+            f"unknown architecture-zoo arm {chosen!r}; choose one of "
+            + ", ".join(sorted(ARCHZOO_ARMS))
+        ) from None
+
+
+# The default profile's values, kept as module constants because the arm that
+# shipped first documents them and the launch tests pin them.
+ARCHZOO_EXPERIMENT = str(ARCHZOO_ARMS[ARCHZOO_DEFAULT_ARM]["experiment"])
+ARCHZOO_KERNEL = str(ARCHZOO_ARMS[ARCHZOO_DEFAULT_ARM]["kernel"])
+ARCHZOO_SEEDS = ARCHZOO_ARMS[ARCHZOO_DEFAULT_ARM]["seeds"]
+ARCHZOO_FLAT_STEPS = str(ARCHZOO_ARMS[ARCHZOO_DEFAULT_ARM]["flat_steps"])
+ARCHZOO_PRECISION = str(ARCHZOO_ARMS[ARCHZOO_DEFAULT_ARM]["precision"])
 # Conservative for fp16 on a T4 at ~78M parameters: the dtype probe measured
 # 5,433 tok/s at the 285M declared shape, 2.56x its fp32 rate. The token budget
 # guard is sized so it never binds - the wall clock below is the binding guard.
-ARCHZOO_ASSUMED_TOKENS_PER_S = 9_000.0
-ARCHZOO_BUDGET_HOURS = 12.0
+ARCHZOO_ASSUMED_TOKENS_PER_S = float(
+    ARCHZOO_ARMS[ARCHZOO_DEFAULT_ARM]["assumed_tokens_per_s"]
+)
+ARCHZOO_BUDGET_HOURS = float(ARCHZOO_ARMS[ARCHZOO_DEFAULT_ARM]["budget_hours"])
 # Kaggle's session cap is 12 h; the kernel output is only saved on a clean exit,
 # so the sweeps are stopped with margin and whatever ledger rows exist are kept.
-ARCHZOO_DEADLINE_HOURS = 11.0
+ARCHZOO_DEADLINE_HOURS = float(ARCHZOO_ARMS[ARCHZOO_DEFAULT_ARM]["deadline_hours"])
 ARCHZOO_POLL_SECONDS = 300.0
 # Written beside the ledgers and read back by ``kaggle_queue.py --queue archzoo``:
 # the kernel exits 0 whatever happened (a non-zero exit puts the output at
@@ -408,44 +502,30 @@ def archzoo_argv(
     *,
     data_dir: str | Path,
     artifacts_root: str | Path,
+    arm: dict[str, object] | str | None = None,
 ) -> list[str]:
-    """The horizon arm's launch line for one seed.
+    """One registered arm's launch line for one seed.
 
-    The design half restates ``arch-zoo-100m-v3-crossed`` flag for flag (crossed
-    ``depth x hidden_size``, 2 replicates, 78M +/-5%, context 1024, batch 2, zoo
-    seed 42); the arm half is what its NOTES.md pre-registers: flat at 1200 and
-    12,000 steps, fp16, one seed.
+    The design half comes from the profile, so the candidate set a session trains
+    is the one the arm's NOTES.md pre-registers rather than a second spelling of
+    it; the arm half is the flat plan, the precision and the single seed.
     """
+    profile = arm if isinstance(arm, dict) else current_archzoo_arm(arm)
     data_dir = Path(data_dir)
     return [
         python,
         "scripts/arch_zoo_screen.py",
         "--experiment-id",
-        ARCHZOO_EXPERIMENT,
-        "--design",
-        "crossed",
-        "--cross-factors",
-        "depth,hidden_size",
-        "--cross-replicates",
-        "2",
-        "--match-target",
-        "78000000",
-        "--match-tolerance",
-        "0.05",
-        "--zoo-seed",
-        "42",
-        "--context-size",
-        "1024",
-        "--batch-size",
-        "2",
+        str(profile["experiment"]),
+        *[str(flag) for flag in profile["design_args"]],
         "--plan",
         "flat",
         "--flat-steps",
-        ARCHZOO_FLAT_STEPS,
+        str(profile["flat_steps"]),
         "--finalist-seeds",
         str(seed),
         "--mixed-precision",
-        ARCHZOO_PRECISION,
+        str(profile["precision"]),
         "--device",
         "cuda",
         "--data-path",
@@ -455,9 +535,9 @@ def archzoo_argv(
         "--artifacts-root",
         str(artifacts_root),
         "--budget-hours",
-        f"{ARCHZOO_BUDGET_HOURS:g}",
+        f"{float(profile['budget_hours']):g}",
         "--assumed-tokens-per-s",
-        f"{ARCHZOO_ASSUMED_TOKENS_PER_S:g}",
+        f"{float(profile['assumed_tokens_per_s']):g}",
     ]
 
 
@@ -526,9 +606,10 @@ def metadata_for(mode: str) -> dict[str, object]:
     if mode == "archzoo":
         # The sweep reads the token stream from a second attached dataset: the
         # code dataset ships only tracked files and the stream is local scratch.
+        kernel = str(current_archzoo_arm()["kernel"])
         return kernel_metadata(
-            f"{owner}/{ARCHZOO_KERNEL}",
-            ARCHZOO_KERNEL,
+            f"{owner}/{kernel}",
+            kernel,
             extra_datasets=(f"{owner}/{TOKENS_DATASET_SLUG}",),
         )
     if mode == "verdict":
@@ -1122,8 +1203,8 @@ def _ledger_rows(experiment_dir: Path, seed: int) -> dict[str, int]:
     return rows
 
 
-def mode_archzoo() -> None:
-    """The horizon arm: one seed per T4, ledgers into the kernel output.
+def mode_archzoo(arm_name: str | None = None) -> None:
+    """One registered arm: one seed per T4, ledgers into the kernel output.
 
     ``scripts/arch_zoo_screen.py`` is single-process and the two members of a
     T4x2 host are otherwise idle, so parallelism is one sweep per device with
@@ -1137,11 +1218,25 @@ def mode_archzoo() -> None:
     import torch
 
     started = time.time()
+    profile = current_archzoo_arm(arm_name)
+    experiment = str(profile["experiment"])
+    flat_steps = str(profile["flat_steps"])
+    precision = str(profile["precision"])
+    deadline_hours = float(profile["deadline_hours"])
+    # A session declares a *subset* of the arm's seeds. Two seeds run on two cards;
+    # a third or fourth seed needs a second session, and re-pushing the whole block
+    # would retrain the seeds this one already finished.
+    declared = os.environ.get(SEEDS_ENV, "").strip()
+    seeds = (
+        tuple(int(part) for part in declared.split(",") if part.strip())
+        if declared
+        else tuple(int(seed) for seed in profile["seeds"])
+    )
     _log("=== ACT lab: architecture-zoo horizon arm ===")
     _log(
-        f"experiment={ARCHZOO_EXPERIMENT} seeds={ARCHZOO_SEEDS} "
-        f"steps={ARCHZOO_FLAT_STEPS} precision={ARCHZOO_PRECISION} "
-        f"deadline={ARCHZOO_DEADLINE_HOURS:g}h"
+        f"experiment={experiment} seeds={seeds} "
+        f"steps={flat_steps} precision={precision} "
+        f"deadline={deadline_hours:g}h"
     )
     work, env = _bootstrap()
 
@@ -1162,14 +1257,18 @@ def mode_archzoo() -> None:
     _log(f"token stream: {data_dir}")
 
     artifacts_root = work / "artifacts"
-    experiment_dir = artifacts_root / ARCHZOO_EXPERIMENT
+    experiment_dir = artifacts_root / experiment
     experiment_dir.mkdir(parents=True, exist_ok=True)
 
     sweeps: list[tuple[int, subprocess.Popen[bytes], object]] = []
-    for index, seed in enumerate(ARCHZOO_SEEDS):
+    for index, seed in enumerate(seeds):
         device = index % devices
         argv = archzoo_argv(
-            sys.executable, seed, data_dir=data_dir, artifacts_root=artifacts_root
+            sys.executable,
+            seed,
+            data_dir=data_dir,
+            artifacts_root=artifacts_root,
+            arm=profile,
         )
         log_path = experiment_dir / f"run_seed{seed}.log"
         handle = open(log_path, "wb")  # noqa: SIM115 - closed after the wait loop
@@ -1182,12 +1281,12 @@ def mode_archzoo() -> None:
         )
         sweeps.append((seed, proc, handle))
 
-    deadline = started + ARCHZOO_DEADLINE_HOURS * 3600
+    deadline = started + deadline_hours * 3600
     stopped_at_deadline = False
     while any(proc.poll() is None for _, proc, _ in sweeps):
         if time.time() >= deadline:
             stopped_at_deadline = True
-            _log(f"deadline {ARCHZOO_DEADLINE_HOURS:g} h reached: stopping the sweeps")
+            _log(f"deadline {deadline_hours:g} h reached: stopping the sweeps")
             for _, proc, _ in sweeps:
                 if proc.poll() is None:
                     proc.terminate()
@@ -1229,16 +1328,16 @@ def mode_archzoo() -> None:
     # none of its 12,000-step runs and still reported complete=True, because exit
     # codes were the only evidence consulted. What the arm *owes* is its requested
     # (length, seed) grid, so that grid is what is checked.
-    requested = [int(part) for part in ARCHZOO_FLAT_STEPS.split(",") if part.strip()]
+    requested = [int(part) for part in flat_steps.split(",") if part.strip()]
     expected = _expected_candidates(experiment_dir)
     missing = _missing_archzoo_runs(
-        rows, seeds=ARCHZOO_SEEDS, requested=requested, expected=expected
+        rows, seeds=seeds, requested=requested, expected=expected
     )
     status = {
-        "experiment": ARCHZOO_EXPERIMENT,
-        "seeds": list(ARCHZOO_SEEDS),
-        "flat_steps": ARCHZOO_FLAT_STEPS,
-        "mixed_precision": ARCHZOO_PRECISION,
+        "experiment": experiment,
+        "seeds": list(seeds),
+        "flat_steps": flat_steps,
+        "mixed_precision": precision,
         "devices": devices,
         "hours": hours,
         "stopped_at_deadline": stopped_at_deadline,

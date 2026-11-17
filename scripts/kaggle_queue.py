@@ -607,7 +607,10 @@ PINNED_ENV_NAMES = ("MODE_ENV", "OWNER_ENV", "SLUG_ENV")
 
 
 def pinned_environment(
-    queue_mode: str, hours: float | None, seeds: str | None = None
+    queue_mode: str,
+    hours: float | None,
+    seeds: str | None = None,
+    archzoo_arm: str | None = None,
 ) -> list[str]:
     """The ``__main__`` lines that make the pushed kernel self-contained."""
     values = {
@@ -619,6 +622,13 @@ def pinned_environment(
         f"    os.environ.setdefault({name}, {values[name]!r})"
         for name in PINNED_ENV_NAMES
     ]
+    # Only the architecture-zoo mode has arms, so a queue push's body is unchanged.
+    arm = archzoo_arm or os.environ.get(kaggle_t4.ARCHZOO_ARM_ENV, "")
+    if queue_mode == "archzoo" or arm:
+        lines.append(
+            "    os.environ.setdefault(ARCHZOO_ARM_ENV, "
+            f"{arm or kaggle_t4.ARCHZOO_DEFAULT_ARM!r})"
+        )
     if hours is not None:
         # The quota gate compares this same number, so a silent fallback to the
         # kernel's default would make the gate unsound.
@@ -636,6 +646,7 @@ def stage(
     queue_mode: str,
     hours: float | None = None,
     seeds: str | None = None,
+    archzoo_arm: str | None = None,
 ) -> Path:
     """Write a push folder whose kernel body is self-contained.
 
@@ -667,7 +678,7 @@ def stage(
             )
     pinned_lines = [
         'if __name__ == "__main__":',
-        *pinned_environment(queue_mode, hours, seeds),
+        *pinned_environment(queue_mode, hours, seeds, archzoo_arm),
     ]
     pinned_lines.append("    raise SystemExit(main())")
     pinned = "\n".join(pinned_lines) + "\n"
@@ -1757,11 +1768,12 @@ def import_archzoo_output(
     record, or ``None`` when the output holds no experiment directory (a kernel
     that died before bootstrapping writes nothing).
     """
-    source = Path(output_dir) / kaggle_t4.ARCHZOO_EXPERIMENT
+    experiment = str(kaggle_t4.current_archzoo_arm()["experiment"])
+    source = Path(output_dir) / experiment
     if not source.is_dir():
-        log(f"  no {kaggle_t4.ARCHZOO_EXPERIMENT}/ in the kernel output", flush=True)
+        log(f"  no {experiment}/ in the kernel output", flush=True)
         return None
-    target = Path(repo) / "artifacts" / kaggle_t4.ARCHZOO_EXPERIMENT
+    target = Path(repo) / "artifacts" / experiment
     target.mkdir(parents=True, exist_ok=True)
     copied = []
     for path in sorted(source.iterdir()):
@@ -1850,7 +1862,14 @@ def _print_log_tail(output_dir: Path, kernel: str, limit: int = 4000) -> None:
     print(text[-limit:], flush=True)
 
 
-def run_once(mode: str, *, poll: float, timeout: float) -> int:
+def run_once(
+    mode: str,
+    *,
+    poll: float,
+    timeout: float,
+    seeds: str | None = None,
+    archzoo_arm: str | None = None,
+) -> int:
     """Push a single-job kernel and report what it produced.
 
     No re-push loop and no quota gate: the verdict runs on CPU and bills
@@ -1865,7 +1884,12 @@ def run_once(mode: str, *, poll: float, timeout: float) -> int:
     # lags the tree would compute the decision with an older reader than the
     # one that wrote them.
     ensure_code_dataset(REPO_ROOT)
-    push_dir = stage(Path(tempfile.mkdtemp(prefix=f"act-{mode}-")) / "push", mode)
+    push_dir = stage(
+        Path(tempfile.mkdtemp(prefix=f"act-{mode}-")) / "push",
+        mode,
+        seeds=seeds,
+        archzoo_arm=archzoo_arm,
+    )
     push = _run(["kaggle", "kernels", "push", "-p", str(push_dir)])
     print(push.stdout.strip() or push.stderr.strip(), flush=True)
     if push.returncode != 0:
@@ -1940,6 +1964,14 @@ def main(argv: list[str] | None = None) -> int:
              "scope and a disk budget (2026-10-19)",
     )
     parser.add_argument(
+        "--archzoo-arm",
+        choices=sorted(kaggle_t4.ARCHZOO_ARMS),
+        default=None,
+        help="which registered architecture-zoo arm a --queue archzoo push runs "
+             f"(default: {kaggle_t4.ARCHZOO_DEFAULT_ARM}). Pinned into the kernel "
+             "body, because a script kernel receives only code_file.",
+    )
+    parser.add_argument(
         "--wait-for-quota",
         action="store_true",
         help="when the week is short, sleep to the quota's refresh and re-run "
@@ -1950,6 +1982,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-waits", type=int, default=2,
                         help="refreshes to wait through before giving up (default 2)")
     args = parser.parse_args(argv)
+    # Selected here so the one-shot path's metadata, staging and import all read
+    # the same arm. The kernel never sees this process's environment; ``stage``
+    # pins the name into the pushed body.
+    if args.archzoo_arm:
+        os.environ[kaggle_t4.ARCHZOO_ARM_ENV] = args.archzoo_arm
 
     # Deliberately *not* set in this process's environment: the kernel runs on
     # Kaggle and would never see it. ``drive`` pins it into the staged body.
@@ -1994,7 +2031,13 @@ def main(argv: list[str] | None = None) -> int:
     try:
         with queue_lock(kernel):
             if args.queue in ONE_SHOT_MODES:
-                return run_once(args.queue, poll=args.poll, timeout=args.timeout)
+                return run_once(
+                    args.queue,
+                    poll=args.poll,
+                    timeout=args.timeout,
+                    seeds=args.seeds,
+                    archzoo_arm=args.archzoo_arm,
+                )
             return campaign()
     except QueueLockedError as locked:
         print(

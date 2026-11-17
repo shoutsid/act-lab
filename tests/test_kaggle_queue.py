@@ -26,6 +26,24 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import kaggle_queue  # noqa: E402
 import kaggle_t4  # noqa: E402
 
+
+def test_the_archzoo_arm_is_pinned_into_the_pushed_body() -> None:
+    """A script kernel receives only code_file, so the arm must travel in the body."""
+    lines = kaggle_queue.pinned_environment(
+        "archzoo", None, "54,55", archzoo_arm="head-horizon12k"
+    )
+    assert any(
+        "ARCHZOO_ARM_ENV" in line and "head-horizon12k" in line for line in lines
+    )
+    # The default push of the first arm is unchanged.
+    default = kaggle_queue.pinned_environment("archzoo", None)
+    assert any(
+        "ARCHZOO_ARM_ENV" in line and "crossed-horizon10x" in line
+        for line in default
+    )
+    # The seed subset is how a second session avoids retraining the first's seeds.
+    assert any("SEEDS_ENV" in line and "54,55" in line for line in lines)
+
 #: The suite-wide fixture replaces ``kaggle_queue.capture_live_log`` so no test reaches
 #: Kaggle for a log; this reference is taken first, for the test that pins the capture's
 #: own concurrency and shutdown.
@@ -1258,7 +1276,9 @@ def test_a_restore_probe_that_measured_then_died_keeps_its_number(
     # Staging is real by default and reads the kernel body from REPO_ROOT, so it
     # is redirected here along with the import target: what is under test is the
     # ordering of the import against the status check, not the staging.
-    monkeypatch.setattr(kaggle_queue, "stage", lambda d, mode, hours=None: Path(d))
+    monkeypatch.setattr(
+        kaggle_queue, "stage", lambda d, mode, hours=None, **_: Path(d)
+    )
     repo = tmp_path / "repo"
     monkeypatch.setattr(kaggle_queue, "REPO_ROOT", repo)
 
@@ -1282,9 +1302,9 @@ def test_the_documented_verdict_command_is_accepted(monkeypatch) -> None:
     """The runbook tells operators to run this; it must not be a usage error."""
     seen: list[str] = []
 
-    def fake_once(mode: str, *, poll: float, timeout: float) -> int:
-        seen.append(mode)
-        return 0
+    def fake_once(mode: str, *, poll: float, timeout: float, **_: object) -> int:
+            seen.append(mode)
+            return 0
 
     monkeypatch.setattr(kaggle_queue, "run_once", fake_once)
 

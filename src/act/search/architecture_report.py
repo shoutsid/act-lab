@@ -4205,6 +4205,34 @@ def write_decision(path: Path, outcome: dict) -> None:
                 "",
             ]
 
+    # A rank comparison is a property of a *pair* of experiments, like the precision
+    # offset below: rendered only when a caller supplied the other experiment's rows.
+    ranking = outcome.get("rank_against") or {}
+    if ranking:
+        lines += ["## Rank agreement against another experiment's ledgers", ""]
+        comparisons = ranking.get("comparisons") or []
+        if not comparisons:
+            lines += [
+                "*No comparison available: the two experiments share fewer than 3 "
+                "architectures, or one side has no rows at a comparable length.*",
+                "",
+            ]
+        for comparison in comparisons:
+            rho = comparison.get("spearman")
+            rho_text = "undefined" if rho is None else f"{rho:+.3f}"
+            lines += [
+                f"`{ranking['experiment']}`: {comparison['from_steps']} -> "
+                f"{comparison['to_steps']} steps over {comparison['architectures']} "
+                f"architectures, Spearman **{rho_text}**; winner preserved: "
+                f"**{'yes' if comparison['winner_preserved'] else 'NO'}**.",
+                "",
+                f"- best at {comparison['from_steps']}: `{comparison['best_at_from']}`",
+                f"- best at {comparison['to_steps']}: `{comparison['best_at_to']}`",
+                f"- spread {comparison['gap_at_from']:.4f} -> "
+                f"{comparison['gap_at_to']:.4f} nats",
+                "",
+            ]
+
     # The precision offset is a property of a *pair* of experiments, so neither
     # arm's own decision file can carry it: it is rendered here only when a caller
     # supplied the other experiment's ledgers.

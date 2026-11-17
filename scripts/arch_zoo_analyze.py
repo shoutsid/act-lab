@@ -29,6 +29,7 @@ from act.search.architecture_report import (
     head_pairing_decision,
     horizon_decision,
     precision_offset,
+    rank_stability,
     replication_decision,
     search_cost,
     with_structure,
@@ -75,6 +76,18 @@ def parse_args() -> argparse.Namespace:
             "because that is the length a same-precision anchor is run at: fp16 "
             "losses are not comparable to fp32 ones, so the comparison needs rows at "
             "a length both experiments trained, and the anchor is the only one."
+        ),
+    )
+    parser.add_argument(
+        "--rank-against",
+        default="",
+        help=(
+            "experiment id whose ledgers are read beside this one to compare the "
+            "*ranking* of the shared architectures at their respective lengths. "
+            "Never pooled: the two sides keep their own rows, and the comparison is "
+            "the Spearman between the 8 (or more) candidate means. Used by the "
+            "screen-validity arm to ask whether a 400-step ranking predicts the "
+            "12,000-step one."
         ),
     )
     parser.add_argument(
@@ -307,6 +320,22 @@ def main() -> None:
         outcome["finalist_order_decision"] = finalist_order_decision(
             outcome, results, samples=args.samples
         )
+    if args.rank_against:
+        # Read beside the primary, never pooled: each side keeps its own length and
+        # its own rows, and the quantity is the agreement of the two orderings.
+        reference_dir = Path(args.artifacts_root) / args.rank_against
+        reference_ledgers = sorted(reference_dir.glob("*_seed*_results.jsonl"))
+        if not reference_ledgers:
+            raise SystemExit(
+                f"--rank-against {args.rank_against}: no result ledgers in "
+                f"{reference_dir} (looked for *_seed*_results.jsonl)"
+            )
+        outcome["rank_against"] = {
+            "experiment": args.rank_against,
+            "comparisons": rank_stability(
+                results + load_results(reference_ledgers)
+            ),
+        }
     if args.offset_against:
         # Loaded beside the primary rather than pooled into it: the whole point of
         # the quantity is that the two experiments were measured differently, so

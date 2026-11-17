@@ -927,6 +927,83 @@ def test_archzoo_seeds_are_the_crossed_arms_own_first_two() -> None:
     assert kaggle_t4.ARCHZOO_SEEDS == (42, 43)
 
 
+def test_the_head_arm_pins_its_own_design_and_four_fresh_seeds() -> None:
+    argv = kaggle_t4.archzoo_argv(
+        "python",
+        54,
+        data_dir="/kaggle/input/tokens",
+        artifacts_root="/work/artifacts",
+        arm="head-horizon12k",
+    )
+    flags = dict(zip(argv[2::2], argv[3::2]))
+    assert flags["--experiment-id"] == "arch-zoo-100m-v4-head-paired-horizon12k"
+    assert flags["--design"] == "head-paired"
+    assert flags["--head-counts"] == "8,16"
+    assert flags["--head-pairs"] == "4"
+    assert flags["--head-depths"] == "10"
+    assert flags["--match-target"] == "78000000"
+    assert flags["--match-tolerance"] == "0.05"
+    assert flags["--zoo-seed"] == "42"
+    assert flags["--context-size"] == "1024"
+    assert flags["--batch-size"] == "2"
+    assert flags["--plan"] == "flat"
+    assert flags["--flat-steps"] == "12000"
+    assert flags["--finalist-seeds"] == "54"
+    assert flags["--mixed-precision"] == "fp16"
+    # The token guard must not bind: 8 runs x 12,000 steps x 2 x 1024 tokens.
+    tokens = 8 * 12000 * 2 * 1024
+    assert float(flags["--budget-hours"]) * 3600 * float(
+        flags["--assumed-tokens-per-s"]
+    ) > tokens
+    assert kaggle_t4.ARCHZOO_ARMS["head-horizon12k"]["seeds"] == (54, 55, 56, 57)
+
+
+def test_the_screen_arm_is_the_horizon_candidate_set_bought_short() -> None:
+    argv = kaggle_t4.archzoo_argv(
+        "python", 42, data_dir="/d", artifacts_root="/a", arm="screen-validity-400"
+    )
+    flags = dict(zip(argv[2::2], argv[3::2]))
+    assert flags["--experiment-id"] == "arch-zoo-screen-validity-12k"
+    assert flags["--design"] == "crossed"
+    assert flags["--cross-factors"] == "depth,hidden_size"
+    assert flags["--cross-replicates"] == "2"
+    assert flags["--flat-steps"] == "400"
+    assert flags["--finalist-seeds"] == "42"
+    # Same candidate set as the 12,000-step rows it is ranked against.
+    horizon = dict(
+        zip(
+            kaggle_t4.archzoo_argv(
+                "python", 42, data_dir="/d", artifacts_root="/a"
+            )[2::2],
+            kaggle_t4.archzoo_argv(
+                "python", 42, data_dir="/d", artifacts_root="/a"
+            )[3::2],
+        )
+    )
+    for flag in ("--design", "--cross-factors", "--cross-replicates", "--match-target",
+                 "--match-tolerance", "--zoo-seed", "--context-size", "--batch-size"):
+        assert flags[flag] == horizon[flag]
+
+
+def test_each_archzoo_arm_pushes_its_own_kernel(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert kaggle_t4.metadata_for("archzoo")["id"].endswith("/act-t4-archzoo")
+    monkeypatch.setenv(kaggle_t4.ARCHZOO_ARM_ENV, "head-horizon12k")
+    head = kaggle_t4.metadata_for("archzoo")
+    assert head["id"] == "sid123123234/act-t4-archzoo-head"
+    assert head["dataset_sources"] == [
+        "sid123123234/act-lab-code",
+        "sid123123234/act-lab-tinystories-tokens",
+    ]
+    monkeypatch.setenv(kaggle_t4.ARCHZOO_ARM_ENV, "screen-validity-400")
+    assert kaggle_t4.metadata_for("archzoo")["id"].endswith("/act-t4-archzoo-screen")
+
+
+def test_an_unknown_archzoo_arm_is_refused() -> None:
+    with pytest.raises(SystemExit) as refusal:
+        kaggle_t4.current_archzoo_arm("not-an-arm")
+    assert "not-an-arm" in str(refusal.value)
+
+
 def test_archzoo_metadata_attaches_the_token_stream_and_wants_the_t4() -> None:
     metadata = kaggle_t4.metadata_for("archzoo")
     assert metadata["id"] == "sid123123234/act-t4-archzoo"

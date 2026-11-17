@@ -28,7 +28,7 @@ hardware-port decision, not a Gate-4 result or campaign amendment. See
 This report is the narrative companion to `IMPLEMENTATION_STATUS.md` (the
 implementation tracker, newest entry first) and the append-only study records under
 `artifacts/study-summaries/`. Every number in it is machine-checked rather than transcribed:
-`scripts/verify_record.py` audits the report's claims against the committed artifacts (359 of
+`scripts/verify_record.py` audits the report's claims against the committed artifacts (379 of
 them), and the pytest suite pins each arm's recorded result against its own summary - a claim
 that drifts from the record fails the suite.
 

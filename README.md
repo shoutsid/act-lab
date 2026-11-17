@@ -26,14 +26,26 @@ The honest summary is that the original hypothesis is not established. Random to
 | Do the findings survive longer training? | The shallow-beats-deep effect persists at 10× the training length (**+0.0209 nats**, exact `p = 0.003086`). The winner changes; the ranking holds (Spearman 0.90). | `artifacts/arch-zoo-100m-v3-crossed-horizon10x/` |
 | Does active-parameter count explain loss? | No. Across a ×4.5 range under a matched budget it shows no association with loss. | `artifacts/ARCH_SEARCH_FINDINGS.md` |
 | Can a small MoE learn real English? | Yes, as a proof of the training path. A 20.9M-parameter MoE trained on 98.3M tokens of TinyStories reaches **1.6228 nats** held-out loss (perplexity 5.07), against a uniform floor of 9.0109, a unigram model at 5.9681 and a bigram at 7.2348. | `artifacts/real-lm/report.json` |
+| Does distillation beat plain cross-entropy for a small code model? | Yes on held-out code, at matched budget and data: **+0.0842 bits/byte** (95% CI +0.0827 to +0.0857; 2,459 of 2,518 windows). Both students remain far behind the 1.3B teacher (0.9496 vs 0.6380 bits/byte). | `artifacts/code-lm/bench/` |
 
-Every number above is recomputed from the committed ledgers by `scripts/verify_record.py`, not copied from prose.
+### Code-model distillation
+
+The campaign is complete. Both arms trained on the same 46.08M student tokens over the same 15.36M teacher-labelled tokens, from the same seed, differing only in the objective.
+
+| role | architecture | total params | active params | bits/byte | HumanEval pass@1 |
+|---|---|---|---|---|---|
+| teacher | Llama 1.3B | 1346.5M | dense | 0.6380 | 0.000 |
+| baseline | GPTBigCode 164M | 164.1M | dense | 0.5372 | 0.006 |
+| distilled student | V0MoE | 166.4M | 81.5M | 0.9496 | 0.000 |
+| cross-entropy control | V0MoE | 166.4M | 81.5M | 1.0338 | 0.000 |
+
+Every number in this section is recomputed from the committed ledgers by `scripts/verify_record.py`, not copied from prose.
 
 ## Status
 
 - **Research direction:** the architecture-search phase is the active line. Further scaling is gated on the width-control design in `docs/width-control-design.md`.
 - **Gate 4 (Kaggle T4×2 campaign):** execution is complete. All three queues published the declared 12-seed block, and the pre-registered verdict is `PASS_COST_ONLY_NO_DEMONSTRATED_EDGE` (exit 2, Gate 4 withheld on the quality premise). The state is recorded in `docs/IMPLEMENTATION_STATUS.md` and `artifacts/study-summaries/gate4-verdict.json`.
-- **Code-model distillation:** an experiment comparing distillation against plain cross-entropy for a small code model is scripted (`scripts/run_code_lm_campaign.sh`). Its headline table is written only when the campaign completes.
+- **Code-model distillation:** complete. The distilled student beats its matched cross-entropy control by **+0.0842 bits/byte** (95% CI +0.0827 to +0.0857) on held-out Python, but both students remain well behind the 1.3B teacher and the 164M baseline, and HumanEval pass@1 is at or near zero for every row. Record: `artifacts/code-lm/bench/`.
 
 ## Architecture
 
@@ -147,6 +159,7 @@ The standing documents are under `docs/`. Each has one job:
 
 - `docs/complete_implementation_plan.md` is the plan of record: the research questions, hardware strategy, model and search-space design, and gates. It is prescriptive.
 - `docs/RESEARCH_REPORT.md` is the narrative report of results, with each study's pre-registration beside its outcome.
+- `docs/SYNTHESIS.md` is the cross-study synthesis: what the programme established, what it did not, and what the live questions cost.
 - `docs/IMPLEMENTATION_STATUS.md` is the implementation log. It is append-only and newest-first.
 - `docs/T4_RUNBOOK.md` is the operational runbook for Kaggle sessions.
 - `docs/handoff-sharding-design.md` describes how checkpoint handoffs are split across Kaggle dataset versions.

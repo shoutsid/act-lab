@@ -2225,6 +2225,126 @@ def check_width_dose5(root: Path, audit: Audit) -> None:
     audit.check("§5.69: ratio", 1.2575, abs(edge) / pool, "§5.69")
 
 
+#: The code-LM leg's headline numbers, as `README.md` states them.
+CODE_LM_DOCUMENTED = {
+    "teacher bits/byte": 0.6380,
+    "baseline bits/byte": 0.5372,
+    "distilled bits/byte": 0.9496,
+    "control bits/byte": 1.0338,
+    "distillation gain (bits/byte)": 0.0842,
+    "paired CI low (bits/byte)": 0.0827,
+    "paired CI high (bits/byte)": 0.0857,
+    "paired windows": 2518,
+    "windows favouring distilled": 2459,
+    "teacher total parameters (M)": 1346.5,
+    "baseline total parameters (M)": 164.1,
+    "distilled total parameters (M)": 166.4,
+    "control total parameters (M)": 166.4,
+    "distilled active parameters (M)": 81.5,
+    "control active parameters (M)": 81.5,
+    "teacher HumanEval pass@1": 0.000,
+    "baseline HumanEval pass@1": 0.006,
+    "distilled HumanEval pass@1": 0.000,
+    "control HumanEval pass@1": 0.000,
+}
+
+
+def check_code_lm(root: Path, audit: Audit) -> None:
+    """The README's code-model table, recomputed through the table's own reader.
+
+    The leg's numbers lived in four benchmark reports and were assembled by
+    `scripts/code_lm_table.py`; this check reads them the same way the table does,
+    so the document and the artifact cannot drift apart. The paired contrast is the
+    headline and is claimed as such: the four bits-per-byte values are compared, but
+    the interval and the window count are what say distillation did something.
+    """
+    import code_lm_table
+
+    bench = root / "code-lm" / "bench"
+    reports = code_lm_table.load_reports(bench)
+    resolved = code_lm_table.resolve_roles(reports, "match")
+    table = code_lm_table.build_table(resolved, "match")
+    rows = {row["role"]: row for row in table["rows"]}
+    paired = table["paired"]
+
+    roles = {
+        "teacher": "teacher",
+        "baseline": "baseline",
+        "ours-distill": "distilled",
+        "ours-ce": "control",
+    }
+    for role, label in roles.items():
+        audit.check(
+            f"README code-LM: {label} bits/byte",
+            CODE_LM_DOCUMENTED[f"{label} bits/byte"],
+            rows[role]["bits_per_byte"],
+            "README (code-model distillation)",
+            tolerance=2e-4,
+        )
+        audit.check(
+            f"README code-LM: {label} total parameters",
+            CODE_LM_DOCUMENTED[f"{label} total parameters (M)"],
+            round(rows[role]["parameters"] / 1e6, 1),
+            "README (code-model distillation)",
+        )
+        audit.check(
+            f"README code-LM: {label} HumanEval pass@1",
+            CODE_LM_DOCUMENTED[f"{label} HumanEval pass@1"],
+            rows[role]["pass_at_1"],
+            "README (code-model distillation)",
+            tolerance=0.02,
+        )
+
+    for role, label in (("ours-distill", "distilled"), ("ours-ce", "control")):
+        audit.check(
+            f"README code-LM: {label} active parameters",
+            CODE_LM_DOCUMENTED[f"{label} active parameters (M)"],
+            round(rows[role]["active_parameters"] / 1e6, 1),
+            "README (code-model distillation)",
+        )
+
+    audit.check(
+        "README code-LM: distillation gain",
+        CODE_LM_DOCUMENTED["distillation gain (bits/byte)"],
+        table["derived"]["distillation_gain_bits_per_byte"],
+        "README (code-model distillation)",
+        tolerance=1e-3,
+    )
+    audit.check(
+        "README code-LM: gain is control minus distilled",
+        rows["ours-ce"]["bits_per_byte"] - rows["ours-distill"]["bits_per_byte"],
+        table["derived"]["distillation_gain_bits_per_byte"],
+        "README (code-model distillation)",
+        tolerance=1e-3,
+    )
+    audit.check(
+        "README code-LM: paired CI low",
+        CODE_LM_DOCUMENTED["paired CI low (bits/byte)"],
+        paired["ci95_bits_per_byte"][0],
+        "README (code-model distillation)",
+        tolerance=1e-3,
+    )
+    audit.check(
+        "README code-LM: paired CI high",
+        CODE_LM_DOCUMENTED["paired CI high (bits/byte)"],
+        paired["ci95_bits_per_byte"][1],
+        "README (code-model distillation)",
+        tolerance=1e-3,
+    )
+    audit.check(
+        "README code-LM: paired windows",
+        CODE_LM_DOCUMENTED["paired windows"],
+        paired["windows"],
+        "README (code-model distillation)",
+    )
+    audit.check(
+        "README code-LM: windows favouring distillation",
+        CODE_LM_DOCUMENTED["windows favouring distilled"],
+        paired["windows_favouring_treated"],
+        "README (code-model distillation)",
+    )
+
+
 #: The audit's checks in record order. Each is a pure function of the artifacts root
 #: that appends to the audit it is handed, so they can run in separate processes and
 #: have their claims concatenated in this order - the output is identical to running
@@ -2248,6 +2368,7 @@ CHECKS: tuple[str, ...] = (
     "check_dev_clause_anchors",
     "check_width_pilot",
     "check_width_dose5",
+    "check_code_lm",
     "check_real_lm",
 )
 

@@ -1,0 +1,448 @@
+{
+  "baseline_same_class": {
+    "note": "100B tokens on 32 A100s",
+    "parameters": "164M dense",
+    "repo": "bigcode/tiny_starcoder_py"
+  },
+  "corpus": "codeparrot-clean-valid.json.gz",
+  "corpus_source": "https://huggingface.co/datasets/codeparrot/codeparrot-clean-valid/resolve/main/file-000000000054.json.gz",
+  "distill_weight": 0.5,
+  "leg": "code-lm",
+  "mode": "distill",
+  "references": {
+    "bigram": {
+      "bits_per_byte": 2.617177110225023,
+      "nats_per_token": 5.638402209322425
+    },
+    "fit_on": "the held-out stream itself - a yardstick, not a competitor",
+    "held_out_bytes": 28682299,
+    "uniform": {
+      "bits_per_byte": 4.8153823294520635,
+      "nats_per_token": 10.374178445562
+    },
+    "unigram": {
+      "bits_per_byte": 3.017510355707876,
+      "nats_per_token": 6.500873398978237
+    }
+  },
+  "samples": {
+    "class Stack:\n    def __init__(self):\n": "class Stack:\n    def __init__(self):\n        self.ipener = IP(thread_id=thread_id)\n        self.thread_id = thread_id\n        self.thread_id =thread_id\n        self.thread_id =thread_id\n        self.start = if_t = self._start_time() - self._start_time\n    \n    def start(self):",
+    "def add(a, b):\n": "def add(a, b):\n\tglobal register\n\telif a <= 2:\n\t\tadd(in, 3)\n\t\timport jinja2\n\telse:\n\t\tp = b, b\n\ndef add(i, b):\n\t\"Add a jinja i, you must select the i multig operator.\"\n\tfor i in range(jinja2):\n\t\t#",
+    "import os\n\ndef read_config(path):\n": "import os\n\ndef read_config(path):\n  \"\"\"\n FIXME: < class/config>\n  \"\"\"\n  var_table = open(path, 'wb')\n\n  if var_table == None:\n    print_map = {}\n    for s in var_table.split(\"\\n\"):\n      var_map[s] = [s.strip() for s in s.split"
+  },
+  "student": {
+    "active_experts": 2,
+    "active_parameters": 81488640,
+    "attention_heads": 12,
+    "class": "act.model.V0MoECausalLM",
+    "context_size": 512,
+    "depth": 12,
+    "expert_width": 768,
+    "experts_per_layer": 8,
+    "hidden_size": 768,
+    "scale": "match",
+    "total_parameters": 166423296,
+    "vocab_size": 32256
+  },
+  "teacher": {
+    "parameters": "1.1B dense",
+    "repo": "deepseek-ai/deepseek-coder-1.3b-base",
+    "targets": "cached top-k + residual"
+  },
+  "tokenizer": "shared with teacher deepseek-ai/deepseek-coder-1.3b-base (vocab 32256)",
+  "training": {
+    "batch_size": 8,
+    "batch_tokens": 4096,
+    "device": "cuda",
+    "epochs_over_stream": 3,
+    "optimizer": "AdamW warmup+cosine",
+    "optimizer_state": "fresh (no checkpoint)",
+    "resumed_from_step": 0,
+    "run": {
+      "batch_size": 8,
+      "max_steps": 11250,
+      "mode": "distill",
+      "scale": "match",
+      "seed": 11,
+      "windows": 30000
+    },
+    "seed": 11,
+    "steps": 11250,
+    "steps_trained": 11250,
+    "stream_tokens": 162411637,
+    "tokens_budget": 46080000,
+    "tokens_seen": 46080000,
+    "train_tokens": 15360000,
+    "train_windows": 30000
+  },
+  "validation": {
+    "bits_per_byte": 0.9981783858413841,
+    "bits_per_byte_measured_on": "the whole held-out stream as the student tokenizes it; the benchmark's number is a fixed prefix of the same file, re-tokenized per model - not comparable",
+    "final_perplexity": 8.588794943512772,
+    "final_val_loss": 2.150458440184593,
+    "held_out_bytes": 28682299,
+    "history": [
+      {
+        "bits_per_byte": 2.3588534835320467,
+        "perplexity": 161.07556387460664,
+        "step": 250,
+        "train_kl": 3.6931838989257812,
+        "train_loss": 4.204811096191406,
+        "val_loss": 5.081873595714569
+      },
+      {
+        "bits_per_byte": 2.1046490538273375,
+        "perplexity": 93.1508219208135,
+        "step": 500,
+        "train_kl": 3.288703680038452,
+        "train_loss": 3.823371410369873,
+        "val_loss": 4.534219920635223
+      },
+      {
+        "bits_per_byte": 1.9468469661887662,
+        "perplexity": 66.3042370440223,
+        "step": 750,
+        "train_kl": 3.0581395626068115,
+        "train_loss": 3.5700860023498535,
+        "val_loss": 4.1942538022994995
+      },
+      {
+        "bits_per_byte": 1.7477823336625364,
+        "perplexity": 43.18064502700051,
+        "step": 1000,
+        "train_kl": 2.204627513885498,
+        "train_loss": 2.789454221725464,
+        "val_loss": 3.7653923630714417
+      },
+      {
+        "bits_per_byte": 1.5948201876943546,
+        "perplexity": 31.057903972977805,
+        "step": 1250,
+        "train_kl": 2.3783223628997803,
+        "train_loss": 2.893925189971924,
+        "val_loss": 3.4358533322811127
+      },
+      {
+        "bits_per_byte": 1.504007872778258,
+        "perplexity": 25.539054623885107,
+        "step": 1500,
+        "train_kl": 2.1118927001953125,
+        "train_loss": 2.6949191093444824,
+        "val_loss": 3.2402088344097137
+      },
+      {
+        "bits_per_byte": 1.4319270555023622,
+        "perplexity": 21.86569903039451,
+        "step": 1750,
+        "train_kl": 1.3698017597198486,
+        "train_loss": 1.8885581493377686,
+        "val_loss": 3.0849191546440125
+      },
+      {
+        "bits_per_byte": 1.3761264394211479,
+        "perplexity": 19.388948946957164,
+        "step": 2000,
+        "train_kl": 1.693552851676941,
+        "train_loss": 2.1610705852508545,
+        "val_loss": 2.9647032618522644
+      },
+      {
+        "bits_per_byte": 1.3418630138976901,
+        "perplexity": 18.009271776903287,
+        "step": 2250,
+        "train_kl": 1.5658230781555176,
+        "train_loss": 2.0954337120056152,
+        "val_loss": 2.8908867239952087
+      },
+      {
+        "bits_per_byte": 1.2939712532978946,
+        "perplexity": 16.24377135665621,
+        "step": 2500,
+        "train_kl": 1.486322283744812,
+        "train_loss": 1.9710345268249512,
+        "val_loss": 2.7877095341682434
+      },
+      {
+        "bits_per_byte": 1.2703333170966737,
+        "perplexity": 15.437264647307405,
+        "step": 2750,
+        "train_kl": 1.6392096281051636,
+        "train_loss": 2.2529101371765137,
+        "val_loss": 2.7367843687534332
+      },
+      {
+        "bits_per_byte": 1.2337077372045067,
+        "perplexity": 14.265996605751699,
+        "step": 3000,
+        "train_kl": 1.2537380456924438,
+        "train_loss": 1.7072722911834717,
+        "val_loss": 2.6578788459300995
+      },
+      {
+        "bits_per_byte": 1.214948752707288,
+        "perplexity": 13.70094502812021,
+        "step": 3250,
+        "train_kl": 1.3650444746017456,
+        "train_loss": 1.8903486728668213,
+        "val_loss": 2.6174648106098175
+      },
+      {
+        "bits_per_byte": 1.1991494815936723,
+        "perplexity": 13.242444073590265,
+        "step": 3500,
+        "train_kl": 1.15102219581604,
+        "train_loss": 1.7091871500015259,
+        "val_loss": 2.583427131175995
+      },
+      {
+        "bits_per_byte": 1.1819173802454426,
+        "perplexity": 12.759838062301371,
+        "step": 3750,
+        "train_kl": 1.1888798475265503,
+        "train_loss": 1.7096295356750488,
+        "val_loss": 2.5463025867938995
+      },
+      {
+        "bits_per_byte": 1.167841356616682,
+        "perplexity": 12.378702334615433,
+        "step": 4000,
+        "train_kl": 1.1514997482299805,
+        "train_loss": 1.61979341506958,
+        "val_loss": 2.515977442264557
+      },
+      {
+        "bits_per_byte": 1.1517943994563116,
+        "perplexity": 11.958067464711183,
+        "step": 4250,
+        "train_kl": 1.0033761262893677,
+        "train_loss": 1.41908597946167,
+        "val_loss": 2.4814061522483826
+      },
+      {
+        "bits_per_byte": 1.141818939027513,
+        "perplexity": 11.703818907952419,
+        "step": 4500,
+        "train_kl": 0.9186145067214966,
+        "train_loss": 1.3758915662765503,
+        "val_loss": 2.459915190935135
+      },
+      {
+        "bits_per_byte": 1.1281089941308549,
+        "perplexity": 11.36318473238823,
+        "step": 4750,
+        "train_kl": 0.7919479608535767,
+        "train_loss": 1.1315321922302246,
+        "val_loss": 2.430378720164299
+      },
+      {
+        "bits_per_byte": 1.1222510634999714,
+        "perplexity": 11.220679891124302,
+        "step": 5000,
+        "train_kl": 0.9518757462501526,
+        "train_loss": 1.4552569389343262,
+        "val_loss": 2.417758494615555
+      },
+      {
+        "bits_per_byte": 1.1088125150038315,
+        "perplexity": 10.900478807976814,
+        "step": 5250,
+        "train_kl": 0.9205249547958374,
+        "train_loss": 1.3670456409454346,
+        "val_loss": 2.388806715607643
+      },
+      {
+        "bits_per_byte": 1.0973913524126613,
+        "perplexity": 10.635539310620329,
+        "step": 5500,
+        "train_kl": 0.8861108422279358,
+        "train_loss": 1.289682388305664,
+        "val_loss": 2.364201158285141
+      },
+      {
+        "bits_per_byte": 1.0892917904335846,
+        "perplexity": 10.451563667849621,
+        "step": 5750,
+        "train_kl": 0.9301043152809143,
+        "train_loss": 1.4705034494400024,
+        "val_loss": 2.3467516005039215
+      },
+      {
+        "bits_per_byte": 1.0799200932750253,
+        "perplexity": 10.242660255547534,
+        "step": 6000,
+        "train_kl": 1.0391669273376465,
+        "train_loss": 1.6186453104019165,
+        "val_loss": 2.326561376452446
+      },
+      {
+        "bits_per_byte": 1.0686224693736368,
+        "perplexity": 9.99636941697603,
+        "step": 6250,
+        "train_kl": 0.8039261698722839,
+        "train_loss": 1.2933019399642944,
+        "val_loss": 2.302221968770027
+      },
+      {
+        "bits_per_byte": 1.0641896707207337,
+        "perplexity": 9.90135902703436,
+        "step": 6500,
+        "train_kl": 0.8984048962593079,
+        "train_loss": 1.3895858526229858,
+        "val_loss": 2.292672023177147
+      },
+      {
+        "bits_per_byte": 1.0571291036369184,
+        "perplexity": 9.751887521537563,
+        "step": 6750,
+        "train_kl": 0.6949830651283264,
+        "train_loss": 1.083439826965332,
+        "val_loss": 2.2774608582258224
+      },
+      {
+        "bits_per_byte": 1.0514093197084036,
+        "perplexity": 9.632456230514817,
+        "step": 7000,
+        "train_kl": 0.6910343170166016,
+        "train_loss": 0.9934312701225281,
+        "val_loss": 2.265138253569603
+      },
+      {
+        "bits_per_byte": 1.0414272261905564,
+        "perplexity": 9.427519344235403,
+        "step": 7250,
+        "train_kl": 0.8029999136924744,
+        "train_loss": 1.2941739559173584,
+        "val_loss": 2.2436330020427704
+      },
+      {
+        "bits_per_byte": 1.0366734455110755,
+        "perplexity": 9.331460477647544,
+        "step": 7500,
+        "train_kl": 0.8795074224472046,
+        "train_loss": 1.294241189956665,
+        "val_loss": 2.2333915382623672
+      },
+      {
+        "bits_per_byte": 1.0293941870721557,
+        "perplexity": 9.186263113707088,
+        "step": 7750,
+        "train_kl": 0.6123890280723572,
+        "train_loss": 0.9703131914138794,
+        "val_loss": 2.2177092283964157
+      },
+      {
+        "bits_per_byte": 1.0284387870822582,
+        "perplexity": 9.167374498126609,
+        "step": 8000,
+        "train_kl": 0.6849855184555054,
+        "train_loss": 1.0058653354644775,
+        "val_loss": 2.2156509310007095
+      },
+      {
+        "bits_per_byte": 1.025795463054609,
+        "perplexity": 9.1153171236595,
+        "step": 8250,
+        "train_kl": 0.8196341395378113,
+        "train_loss": 1.3033509254455566,
+        "val_loss": 2.2099561989307404
+      },
+      {
+        "bits_per_byte": 1.0196945012976482,
+        "perplexity": 8.996291089937191,
+        "step": 8500,
+        "train_kl": 0.6122270226478577,
+        "train_loss": 0.9746508598327637,
+        "val_loss": 2.196812391281128
+      },
+      {
+        "bits_per_byte": 1.0158284132997242,
+        "perplexity": 8.921671861328843,
+        "step": 8750,
+        "train_kl": 0.9094268083572388,
+        "train_loss": 1.3430194854736328,
+        "val_loss": 2.1884833574295044
+      },
+      {
+        "bits_per_byte": 1.0146896315684804,
+        "perplexity": 8.899810510417083,
+        "step": 9000,
+        "train_kl": 0.8178957104682922,
+        "train_loss": 1.3454490900039673,
+        "val_loss": 2.1860299855470657
+      },
+      {
+        "bits_per_byte": 1.0128288460484474,
+        "perplexity": 8.864203972270227,
+        "step": 9250,
+        "train_kl": 0.730308473110199,
+        "train_loss": 1.139970064163208,
+        "val_loss": 2.182021141052246
+      },
+      {
+        "bits_per_byte": 1.0098503608153362,
+        "perplexity": 8.80750627253684,
+        "step": 9500,
+        "train_kl": 0.691376268863678,
+        "train_loss": 0.9941117763519287,
+        "val_loss": 2.1756043434143066
+      },
+      {
+        "bits_per_byte": 1.0047410354961632,
+        "perplexity": 8.711089771735267,
+        "step": 9750,
+        "train_kl": 0.6599791049957275,
+        "train_loss": 1.1132214069366455,
+        "val_loss": 2.164596900343895
+      },
+      {
+        "bits_per_byte": 1.0022384934231536,
+        "perplexity": 8.664250885435766,
+        "step": 10000,
+        "train_kl": 0.6317522525787354,
+        "train_loss": 0.9526250958442688,
+        "val_loss": 2.1592054665088654
+      },
+      {
+        "bits_per_byte": 1.000754714977973,
+        "perplexity": 8.636598728334365,
+        "step": 10250,
+        "train_kl": 0.6983463168144226,
+        "train_loss": 1.0463052988052368,
+        "val_loss": 2.1560088396072388
+      },
+      {
+        "bits_per_byte": 0.9995920707261678,
+        "perplexity": 8.614993010987497,
+        "step": 10500,
+        "train_kl": 0.6232300996780396,
+        "train_loss": 1.0913341045379639,
+        "val_loss": 2.1535040587186813
+      },
+      {
+        "bits_per_byte": 0.9987475588318183,
+        "perplexity": 8.599333125783268,
+        "step": 10750,
+        "train_kl": 0.6780990362167358,
+        "train_loss": 1.0037580728530884,
+        "val_loss": 2.151684656739235
+      },
+      {
+        "bits_per_byte": 0.9987677900992508,
+        "perplexity": 8.599707943595115,
+        "step": 11000,
+        "train_kl": 0.6964592337608337,
+        "train_loss": 1.1072309017181396,
+        "val_loss": 2.151728242635727
+      },
+      {
+        "bits_per_byte": 0.9981783858413841,
+        "perplexity": 8.588794943512772,
+        "step": 11250,
+        "train_kl": 0.5636984705924988,
+        "train_loss": 0.9333603382110596,
+        "val_loss": 2.150458440184593
+      }
+    ],
+    "uniform_floor_loss": 10.38145935143104
+  }
+}
