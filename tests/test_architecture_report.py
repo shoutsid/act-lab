@@ -46,6 +46,7 @@ from act.search.architecture_report import (
     effect_summary,
     finalist_order_decision,
     rank,
+    rank_agreement,
     rank_stability,
     search_cost,
     spread_by_length,
@@ -874,6 +875,50 @@ def test_rank_stability_flags_a_winner_that_does_not_survive():
     assert rows[0]["winner_preserved"] is False
     assert rows[0]["best_at_from"] == "early"
     assert rows[0]["best_at_to"] == "late"
+
+
+def test_rank_agreement_reads_the_named_lengths_and_enumerates_the_null():
+    """The screen comparison is 400 -> 12,000, not whatever lengths happen to sit
+    in the two directories: the horizon arm also carries a 1,200-step anchor, and
+    comparing against that would answer a question the arm did not ask.
+    """
+    short = []
+    long = []
+    for index, name in enumerate(("a", "b", "c", "d")):
+        for seed in (42, 43):
+            short.append(result(name, 3.0 + index * 0.1, seed=seed, steps=400))
+            long.append(result(name, 2.0 + index * 0.1, seed=seed, steps=12000))
+    agreement = rank_agreement(short, long, steps=400, reference_steps=12000)
+    assert agreement["available"] is True
+    assert agreement["architectures"] == 4
+    assert agreement["spearman"] == pytest.approx(1.0)
+    assert agreement["winner_preserved"] is True
+    assert agreement["top_overlap"] == 3
+    # 4! relabellings, two-sided: identity and its mirror reach |rho| = 1.
+    assert agreement["permutations"] == 24
+    assert agreement["exact_p"] == pytest.approx(2 / 24)
+    assert agreement["candidates"][0]["name"] == "a"
+
+
+def test_rank_agreement_flags_a_winner_that_does_not_survive():
+    short = [
+        result("early", 3.40, seed=42, steps=400),
+        result("late", 3.50, seed=42, steps=400),
+        result("static", 3.60, seed=42, steps=400),
+    ]
+    long = [
+        result("early", 3.10, seed=42, steps=12000),
+        result("late", 3.00, seed=42, steps=12000),
+        result("static", 3.20, seed=42, steps=12000),
+    ]
+    agreement = rank_agreement(short, long, steps=400, reference_steps=12000)
+    assert agreement["winner_preserved"] is False
+    assert agreement["best_at_steps"] == "early"
+    assert agreement["best_at_reference_steps"] == "late"
+    # Fewer than 3 shared candidates is not a comparison, and says why.
+    missing = rank_agreement(short, long[1:], steps=400, reference_steps=12000)
+    assert missing["available"] is False
+    assert "at least 3" in missing["reason"]
 
 
 def test_spread_by_length_uses_only_the_common_architecture_set():

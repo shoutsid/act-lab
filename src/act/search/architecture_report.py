@@ -952,6 +952,119 @@ def rank_stability(results: list[EvalResult]) -> list[dict]:
     return comparisons
 
 
+def _rank_correlation(left: Sequence[float], right: Sequence[float]) -> float:
+    """Pearson correlation of two rank vectors, i.e. Spearman's rho.
+
+    Written out rather than called from scipy so the exact null below can
+    enumerate 8! relabellings without paying scipy's per-call overhead.
+    """
+    count = len(left)
+    left_mean = sum(left) / count
+    right_mean = sum(right) / count
+    numerator = sum(
+        (a - left_mean) * (b - right_mean) for a, b in zip(left, right)
+    )
+    left_scale = math.sqrt(sum((a - left_mean) ** 2 for a in left))
+    right_scale = math.sqrt(sum((b - right_mean) ** 2 for b in right))
+    if left_scale == 0 or right_scale == 0:
+        return 0.0
+    return numerator / (left_scale * right_scale)
+
+
+def rank_agreement(
+    results: list[EvalResult],
+    reference: list[EvalResult],
+    *,
+    steps: int,
+    reference_steps: int,
+    exact_limit: int = 10,
+) -> dict:
+    """How well one experiment's ranking predicts another's at its own length.
+
+    The two sides are read at the lengths named and **never pooled**: the question
+    is whether a short run's ordering survives at the long one, so averaging the
+    two loss scales would destroy the quantity. Only architectures present at both
+    lengths are ranked, and the ones that are not are named.
+
+    The null is the set of relabellings of one ranking, enumerated exactly up to
+    ``exact_limit`` architectures. The screen-validity arm has 8 candidates, so
+    its 8! = 40,320 permutations are enumerated rather than approximated: scipy's
+    t approximation answers a different question, and this repository quotes
+    exact p-values with their floors beside them.
+    """
+    left = _losses_by_architecture(results, steps)
+    right = _losses_by_architecture(reference, reference_steps)
+    left_means = {
+        name: sum(by_seed.values()) / len(by_seed) for name, by_seed in left.items()
+    }
+    right_means = {
+        name: sum(by_seed.values()) / len(by_seed) for name, by_seed in right.items()
+    }
+    shared = sorted(set(left_means) & set(right_means))
+    dropped = sorted(set(left_means) ^ set(right_means))
+    if len(shared) < 3:
+        return {
+            "available": False,
+            "steps": steps,
+            "reference_steps": reference_steps,
+            "reason": (
+                f"only {len(shared)} architecture(s) are present at both "
+                f"{steps} and {reference_steps} steps; a rank comparison needs at "
+                "least 3"
+            ),
+            "dropped_architectures": dropped,
+        }
+    left_ranks = [float(value) for value in scipy.stats.rankdata(
+        [left_means[name] for name in shared]
+    )]
+    right_ranks = [float(value) for value in scipy.stats.rankdata(
+        [right_means[name] for name in shared]
+    )]
+    rho = _rank_correlation(left_ranks, right_ranks)
+    exact_p: float | None = None
+    permutations_count = 0
+    if len(shared) <= exact_limit:
+        extreme = 0
+        for permutation in permutations(left_ranks):
+            permutations_count += 1
+            if abs(_rank_correlation(permutation, right_ranks)) >= abs(rho) - 1e-12:
+                extreme += 1
+        exact_p = extreme / permutations_count
+    order_left = sorted(shared, key=lambda name: (left_means[name], name))
+    order_right = sorted(shared, key=lambda name: (right_means[name], name))
+    left_position = {name: index + 1 for index, name in enumerate(order_left)}
+    right_position = {name: index + 1 for index, name in enumerate(order_right)}
+    top = min(3, len(shared))
+    return {
+        "available": True,
+        "steps": steps,
+        "reference_steps": reference_steps,
+        "architectures": len(shared),
+        "spearman": rho,
+        "exact_p": exact_p,
+        "permutations": permutations_count,
+        "permutation_floor": (2 / permutations_count) if permutations_count else None,
+        "best_at_steps": order_left[0],
+        "best_at_reference_steps": order_right[0],
+        "winner_preserved": order_left[0] == order_right[0],
+        "top": top,
+        "top_overlap": len(set(order_left[:top]) & set(order_right[:top])),
+        "gap_at_steps": max(left_means.values()) - min(left_means.values()),
+        "gap_at_reference_steps": max(right_means.values()) - min(right_means.values()),
+        "dropped_architectures": dropped,
+        "candidates": [
+            {
+                "name": name,
+                "steps_loss": left_means[name],
+                "reference_loss": right_means[name],
+                "steps_rank": left_position[name],
+                "reference_rank": right_position[name],
+            }
+            for name in shared
+        ],
+    }
+
+
 def precision_offset(
     primary: list[EvalResult],
     reference: list[EvalResult],
@@ -4210,28 +4323,51 @@ def write_decision(path: Path, outcome: dict) -> None:
     ranking = outcome.get("rank_against") or {}
     if ranking:
         lines += ["## Rank agreement against another experiment's ledgers", ""]
-        comparisons = ranking.get("comparisons") or []
-        if not comparisons:
+        comparison = ranking.get("comparison") or {}
+        if not comparison.get("available"):
+            lines += [f"*Not computed: {comparison.get('reason')}*", ""]
+        else:
             lines += [
-                "*No comparison available: the two experiments share fewer than 3 "
-                "architectures, or one side has no rows at a comparable length.*",
+                f"`{ranking['experiment']}` read beside this arm (never pooled): "
+                f"{comparison['steps']} -> {comparison['reference_steps']} steps "
+                f"over {comparison['architectures']} architectures, Spearman "
+                f"**{comparison['spearman']:+.3f}**; winner preserved: "
+                f"**{'yes' if comparison['winner_preserved'] else 'NO'}**; "
+                f"top-{comparison['top']} overlap: **{comparison['top_overlap']} "
+                f"of {comparison['top']}**.",
                 "",
             ]
-        for comparison in comparisons:
-            rho = comparison.get("spearman")
-            rho_text = "undefined" if rho is None else f"{rho:+.3f}"
+            if comparison.get("exact_p") is not None:
+                lines.append(
+                    f"- exact rank-permutation p: {comparison['exact_p']:.5g} over "
+                    f"{comparison['permutations']:,} permutations (two-sided floor "
+                    f"{comparison['permutation_floor']:.3g})"
+                )
             lines += [
-                f"`{ranking['experiment']}`: {comparison['from_steps']} -> "
-                f"{comparison['to_steps']} steps over {comparison['architectures']} "
-                f"architectures, Spearman **{rho_text}**; winner preserved: "
-                f"**{'yes' if comparison['winner_preserved'] else 'NO'}**.",
+                f"- best at {comparison['steps']}: "
+                f"`{comparison['best_at_steps']}`",
+                f"- best at {comparison['reference_steps']}: "
+                f"`{comparison['best_at_reference_steps']}`",
+                f"- spread {comparison['gap_at_steps']:.4f} -> "
+                f"{comparison['gap_at_reference_steps']:.4f} nats",
                 "",
-                f"- best at {comparison['from_steps']}: `{comparison['best_at_from']}`",
-                f"- best at {comparison['to_steps']}: `{comparison['best_at_to']}`",
-                f"- spread {comparison['gap_at_from']:.4f} -> "
-                f"{comparison['gap_at_to']:.4f} nats",
-                "",
+                f"| Candidate | {comparison['steps']} loss | "
+                f"{comparison['reference_steps']} loss | rank | rank |",
+                "|---|---|---|---|---|",
             ]
+            for row in comparison["candidates"]:
+                lines.append(
+                    f"| `{row['name']}` | {row['steps_loss']:.4f} | "
+                    f"{row['reference_loss']:.4f} | {row['steps_rank']} | "
+                    f"{row['reference_rank']} |"
+                )
+            lines.append("")
+            dropped = comparison.get("dropped_architectures") or []
+            if dropped:
+                lines += [
+                    f"Not in both experiments, so not ranked: {', '.join(dropped)}",
+                    "",
+                ]
 
     # The precision offset is a property of a *pair* of experiments, so neither
     # arm's own decision file can carry it: it is rendered here only when a caller

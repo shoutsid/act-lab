@@ -29,7 +29,7 @@ from act.search.architecture_report import (
     head_pairing_decision,
     horizon_decision,
     precision_offset,
-    rank_stability,
+    rank_agreement,
     replication_decision,
     search_cost,
     with_structure,
@@ -88,6 +88,16 @@ def parse_args() -> argparse.Namespace:
             "the Spearman between the 8 (or more) candidate means. Used by the "
             "screen-validity arm to ask whether a 400-step ranking predicts the "
             "12,000-step one."
+        ),
+    )
+    parser.add_argument(
+        "--rank-against-steps",
+        type=int,
+        default=None,
+        help=(
+            "training length to read in --rank-against's ledgers. Default: that "
+            "experiment's longest completed length, which is the horizon a screen "
+            "is supposed to predict."
         ),
     )
     parser.add_argument(
@@ -330,10 +340,19 @@ def main() -> None:
                 f"--rank-against {args.rank_against}: no result ledgers in "
                 f"{reference_dir} (looked for *_seed*_results.jsonl)"
             )
+        reference_results = load_results(reference_ledgers)
+        reference_lengths = sorted({row.steps for row in reference_results})
+        reference_steps = args.rank_against_steps or (
+            reference_lengths[-1] if reference_lengths else 0
+        )
+        own_lengths = sorted({row.steps for row in results})
         outcome["rank_against"] = {
             "experiment": args.rank_against,
-            "comparisons": rank_stability(
-                results + load_results(reference_ledgers)
+            "comparison": rank_agreement(
+                results,
+                reference_results,
+                steps=own_lengths[-1],
+                reference_steps=reference_steps,
             ),
         }
     if args.offset_against:
