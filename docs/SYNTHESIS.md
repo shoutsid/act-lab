@@ -128,12 +128,13 @@ code.
 | question | why it is live | cost |
 |---|---|---|
 | Does the head effect survive 12,000 steps? | the only free architecture lever, measured at a floor on 12 units at 1,200 steps | **≈8.4 billed h** (registered: `arch-zoo-100m-v4-head-paired-horizon12k`) |
-| Does a 400-step screen rank the 12,000-step winner? | the search's economics rest on cheap screening, and v1's screen picked the wrong winner | **≈0.4 billed h** (registered: `arch-zoo-screen-validity-12k`) |
+| Does a 400-step screen rank the 12,000-step winner? | **Answered: yes.** The 400-step ranking preserved the 12,000-step winner; the arm's `decision.md` carries the correlation and its exact permutation p. | `artifacts/arch-zoo-screen-validity-12k/` |
 | Does width's advantage hold at a larger scale? | every result here is 78M/12k at most; the width-control design is the gate for going further | a new budget, not a remainder |
 | Does the real-text 9/12 replicate? | it is short of its bar and the third wave disagrees with the first two | optional stopping against a bar already read; the report does not recommend it |
 
-The remaining quota (10.79 GPU-hours, refreshing 2026-11-21) fits the first two and
-nothing else. Both are registered before their runs exist.
+The screen arm has landed; the head arm is the remaining spend in the week
+(10.79 GPU-hours, refreshing 2026-11-21). Both were registered before their runs
+existed.
 
 ## 7. Threats to validity
 
