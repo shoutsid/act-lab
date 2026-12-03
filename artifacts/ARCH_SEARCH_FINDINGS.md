@@ -3,8 +3,17 @@
 Answers the question the phase was set: **is there an architectural signal worth
 searching for at ~100M?**
 
-**Answer: yes at a matched parameter budget, and the lever is residual-stream
-width.** On v1's unmatched families at 3 seeds the finalist contrast was 0.0404
+**Status: this is an early-training screen, not a scaling result.** Every number
+below is measured at 1,200 steps — 2.4M tokens for an ~80M-parameter model, about
+0.03 tokens per parameter, one to two orders of magnitude below compute-optimal.
+The 10× horizon arm (§3) shows the effects decaying ~3× and the winning
+architecture changing, so the findings are about relative loss after a fixed,
+small number of optimizer steps. `docs/PAPER.md` §2 states the limit; the
+≥2B-token replication that would lift it is registered, not run, in
+`docs/preregistration-architecture-horizon.md`.
+
+**Answer at that horizon: yes at a matched parameter budget, and the lever is
+residual-stream width.** On v1's unmatched families at 3 seeds the finalist contrast was 0.0404
 nats and *not* significant (p = 0.139, power floor 0.028). On v2's matched-total
 design — total parameters held to ×1.08 while active parameters spread ×4.51 — the
 spread is **0.2462 nats** at 3 seeds and the seed-matched test gives
