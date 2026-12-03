@@ -263,6 +263,27 @@ on new data. The method buys auditability; it does not buy truth.
 
 ---
 
+### 3.6 What the method costs, and what it does not buy
+
+The checks are cheap: `verify_record.py` runs in about a second,
+`check_record_freshness.py` in under a minute, and the suite in ~2.5 minutes on
+CPU. The expensive part is the *discipline*, not the tooling: every claim must be
+written so that it can be recomputed, every arm must carry a command that
+regenerates its record, and every rule must be committed before the run. That is a
+tax on the pace of exploration, and this project paid it unevenly — the later
+studies meet it, the architecture phase does not. The honest accounting is that
+the method made the negative result credible and the architecture result
+checkable, and it did not make either result larger.
+
+Two failure modes are worth naming because this project hit both. First, a
+verifier that recomputes from the same ledgers can be circular: it catches
+transcription drift, not a wrong statistic. Second, a test that pins a recorded
+constant can pass on the machine that wrote it and fail everywhere else; three
+such tests failed on this project's first green-CI attempt, all for
+platform-float reasons, and the fix was a stated relative tolerance rather than
+bit-exact equality. Reproducibility is a property of the *record plus the
+environment*, and the environment has to be pinned or the tolerance stated.
+
 ## 4. Threats to validity
 
 - **Scale and data.** The largest models are ~100M parameters on TinyStories. The
