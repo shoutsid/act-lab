@@ -204,12 +204,18 @@ loss is therefore less surprising than it sounds: dense compute varies only 1.29
 across that zoo. The ledgers record both numbers; the prose should use the dense
 one when talking about cost.
 
-**The head axis is level-dependent and reading-dependent.** At wide width (H=896),
-more attention heads help by −0.0553 nats with 12/12 paired units negative; at
-narrow width the effect is +0.0084 and non-significant. But the 12 "pairs" are two
-per seed across six seeds, so the honest seed-level test is 6/6 (p = 0.031), not
-12/12 (p = 4.9e-04). The defensible sentence is: the head effect is small and its
-significance moves with the loss read.
+**The head axis is level-dependent and reading-dependent.** The head-paired design
+holds width fixed and varies head count, which is free at a fixed hidden size
+(attention parameters are `4·hidden²` however the heads divide it). At wide width
+(H=896) more heads help: the pooled six-seed arm gives −0.0553 nats with 12/12
+paired units negative, and the fresh-seed confirmation gives −0.0643 nats with
+6/6 negative (exact pair-level p = 0.03125, its floor at six pairs). At narrow
+width (H=512) the effect is +0.0084 and non-significant (5/7 signs). But the
+"12 pairs" are two per seed across six seeds, so the honest *seed-level* test is
+6/6, p = 0.03125 — not the 12-pair p = 4.9e-04 the pair-level test reports. The
+defensible sentence is: the head effect is small (~0.02–0.06 nats, at most a third
+of width), real only at wide width, and its significance moves with the unit of
+analysis. This is the error the preregistration in §5 corrects.
 
 ---
 
@@ -432,7 +438,8 @@ the head-axis error in §2.3, are descriptive only.
 | `PASS_COST_ONLY_NO_DEMONSTRATED_EDGE`, 0.0951% cost | `artifacts/study-summaries/gate4-verdict.json` |
 | 379/379 claims, 10/10 records | `scripts/verify_record.py`, `scripts/check_record_freshness.py` |
 | 1.6228 nats / perplexity 5.07 | `artifacts/real-lm/report.json` |
-| head effect −0.0553 nats (12/12 pairs) | `artifacts/arch-zoo-100m-v4-head-paired-confirm/ranked.json` |
+| head effect −0.0553 nats (H=896, 12/12 pairs, 6 seeds) | `artifacts/arch-zoo-100m-v4-head-paired/ranked.json` |
+| head effect −0.0643 nats (H=896, 6/6, fresh seeds) | `artifacts/arch-zoo-100m-v4-head-paired-confirm/ranked.json` |
 
 Every row is recomputed by `scripts/reproduce_headline.py` and
 `scripts/verify_record.py`.
