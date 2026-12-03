@@ -52,20 +52,30 @@ failure is worth stating plainly before any positive result.
 
 The declared block is a 285M-parameter model (134M active by routing) trained on
 24.576M tokens of TinyStories per arm, 6,000 steps, 12 seeds (15024–15035). The
-pre-registered quality bar was 10 of 12 adaptive wins. The measured result:
+pre-registered quality bar was 10 of 12 adaptive wins. On that block:
 
-| arm comparison | wins | mean Δ (nats) | exact one-sided p | bar |
-|---|---|---|---|---|
-| adaptive − random (pool-matched) | 6 / 12 | — | — | 10 |
-| adaptive − null (do nothing) | 9 / 12 | −0.013136 | 0.072998 | 10 |
-| random − null | 5 / 12 | −0.002608 | 0.806152 | 10 |
+| arm comparison | wins | bar |
+|---|---|---|
+| adaptive − random (matched churn) | 6 / 12 | 10 |
+| adaptive − null (do nothing) | 9 / 12 | 10 |
+| loss-blind pool-matched control | 7 / 12 | 10 |
 
 The declared verdict is `PASS_COST_ONLY_NO_DEMONSTRATED_EDGE` (exit 2): the cost
 criterion passed (search FLOPs 0.0951% of training FLOPs against a 5% band), but
-Gate 4 was withheld on the quality premise. Both terms of the decomposition
-`adaptive − null = (adaptive − random) + (random − null)` are in the predicted
-direction and neither clears its bar. There is no mechanism claim to make, and
-this paper does not make one.
+Gate 4 was withheld on the quality premise. Neither arm cleared the bar, and the
+two were indistinguishable.
+
+A later declared-shape block (seeds 15036–15047) measured the two terms of the
+decomposition directly:
+
+| term | wins | mean Δ (nats) | exact one-sided p | bar |
+|---|---|---|---|---|
+| adaptive − random | 9 / 12 | −0.013136 | 0.072998 | 10 |
+| random − null | 5 / 12 | −0.002608 | 0.806152 | 10 |
+
+So `adaptive − null = (adaptive − random) + (random − null)` = −0.015744 nats,
+with both terms in the predicted direction and neither clearing its bar. There is
+no mechanism claim to make, and this paper does not make one.
 
 ### 1.3 The substrate audit, and why the early passes were fragile
 
