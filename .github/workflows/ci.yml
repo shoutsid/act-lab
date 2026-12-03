@@ -24,15 +24,24 @@ jobs:
           python-version: "3.11"
 
       # Installs the pinned dependencies, including the CUDA wheel of PyTorch. The CI
-      # runner has no GPU; the suite is CPU work and is run on CPU.
+      # runner has no GPU; the suite is CPU work and is run on CPU. The two nvidia
+      # runtime wheels are reinstalled explicitly: a partial install of the CUDA
+      # wheel set is the one environment failure this repo has hit, and it presents
+      # as `ImportError: libcusparseLt.so.0` / `libnvshmem_host.so.3` at `import torch`.
       - name: Install dependencies
-        run: uv sync --extra dev
+        run: |
+          uv sync --extra dev
+          uv pip install --reinstall nvidia-cusparselt-cu12 nvidia-nvshmem-cu12
+          uv run python -c "import torch; print('torch', torch.__version__)"
 
       - name: Compile
         run: PYTHONPATH=src uv run python -m compileall -q src/act tests
 
       - name: Verify documented claims against their ledgers
         run: PYTHONPATH=src uv run python scripts/verify_record.py
+
+      - name: Reproduce the paper's headline numbers
+        run: PYTHONPATH=src uv run python scripts/reproduce_headline.py
 
       - name: Test suite
         run: PYTHONPATH=src uv run python -m pytest -q

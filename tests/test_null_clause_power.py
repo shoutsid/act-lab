@@ -37,6 +37,36 @@ from null_clause_power import (  # noqa: E402
 ARTIFACT = ROOT / "artifacts" / "null-clause-power.json"
 
 
+def _assert_json_close(actual: object, expected: object, path: str = "root") -> None:
+    """Whole-artifact equality up to last-bit float noise.
+
+    The committed artifact was generated on a different interpreter build, and a
+    handful of derived probabilities differ in the final bit (measured ~1e-15
+    relative between CPython 3.14 and the CI's 3.11). Structure and every
+    non-float leaf must still match exactly; floats are compared at a stated
+    relative tolerance, the same convention ``check_record_freshness.py`` uses
+    for cross-platform records. Exact equality here made the suite pass on the
+    machine that generated the file and fail in CI.
+    """
+    if isinstance(expected, dict):
+        assert isinstance(actual, dict), f"{path}: expected an object"
+        assert set(actual) == set(expected), f"{path}: keys differ"
+        for key in expected:
+            _assert_json_close(actual[key], expected[key], f"{path}.{key}")
+    elif isinstance(expected, list):
+        assert isinstance(actual, list), f"{path}: expected a list"
+        assert len(actual) == len(expected), f"{path}: length differs"
+        for index, (a, e) in enumerate(zip(actual, expected)):
+            _assert_json_close(a, e, f"{path}[{index}]")
+    elif isinstance(expected, float):
+        assert isinstance(actual, (int, float)), f"{path}: expected a number"
+        assert math.isclose(actual, expected, rel_tol=1e-12, abs_tol=1e-15), (
+            f"{path}: {actual!r} != {expected!r}"
+        )
+    else:
+        assert actual == expected, f"{path}: {actual!r} != {expected!r}"
+
+
 def test_the_clause_is_read_from_the_verdicts_own_constants() -> None:
     """The analysis must describe the rule the verdict applies, not a copy of it."""
     assert DECLARED_SEEDS == len(v0_verdict.DECLARED_SEEDS) == 12
@@ -169,7 +199,7 @@ def test_the_committed_artifact_is_what_this_script_produces_now() -> None:
     hand once in this file's construction and survived the field-by-field version.
     """
     payload = json.loads(ARTIFACT.read_text())
-    assert payload == build_report()
+    _assert_json_close(payload, build_report())
     assert payload["report_section"] == "5.14"
     assert payload["clause"]["null_win_limit"] == v0_verdict.NULL_WIN_LIMIT
     assert payload["clause"]["adaptive_wins_required_to_clear"] == 3

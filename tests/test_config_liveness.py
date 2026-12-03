@@ -192,7 +192,10 @@ V0_TABLE = {
         "expect": _LOSSES,
     },
     "expert_width": {"flip": {"expert_width": 32}, "expect": _DECIDES},
-    "batch_size": {"flip": {"batch_size": 3}, "expect": _DECIDES, "seeds": (7, 8)},
+    # Seeds (7, 10): the matched-initialization change (adaptive now shares the
+    # random arm's init seed) moved the seed set on which a batch-size flip
+    # reaches a different decision; seed 7 alone is degenerate for this knob.
+    "batch_size": {"flip": {"batch_size": 3}, "expect": _DECIDES, "seeds": (7, 10)},
     "total_steps": {"flip": {"total_steps": 12}, "expect": _LOSSES},
     "learning_rate": {"flip": {"learning_rate": 6e-4}, "expect": _SCORES},
     "mutation_interval": {"flip": {"mutation_interval": 6}, "expect": _DECIDES},
@@ -207,7 +210,7 @@ V0_TABLE = {
     "probe_batch_count": {
         "flip": {"probe_batch_count": 2},
         "expect": _DECIDES,
-        "seeds": (7, 8),
+        "seeds": (7, 10),
     },
     "probe_candidate_policy": {
         "flip": {"probe_candidate_policy": "spread"},
@@ -223,6 +226,7 @@ V0_TABLE = {
         "base": {"preserve_router_on_rebuild": True},
         "flip": {"preserve_router_on_rebuild": True, "new_expert_initialization": "clone"},
         "expect": _DECIDES,
+        "seeds": (7, 8),
     },
     "probe_landscape": {"flip": {"probe_landscape": True}, "expect": _RECORDS},
     "validation_batches": {

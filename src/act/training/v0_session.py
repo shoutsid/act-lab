@@ -1435,6 +1435,21 @@ def _width_event(
     return widened, new_optimizer
 
 
+def arm_init_seed(seed: int) -> int:
+    """The single initialization seed every arm of a run shares.
+
+    Model construction consumes global torch RNG, so it is seeded per arm rather
+    than per session: two fresh runs, or a resumed run, must rebuild identical
+    weights regardless of execution order or process history. The value is a
+    function of the run seed alone - deliberately *not* of the arm - so a
+    per-seed paired delta between any two arms measures the treatment rather
+    than initialization noise. The offset 1 keeps the historical value the
+    random/gated/null/heuristic/width arms always used; the adaptive arm's old
+    offset 2 was the defect the paper's section 5 records.
+    """
+    return seed * 10 + 1
+
+
 def _mutation_event_due(
     mode: str, arm_state: _SessionState, config: V0SessionConfig, step: int
 ) -> bool:
@@ -1547,21 +1562,18 @@ def _train_arm(
     # Model init consumes global torch RNG, so it must be seeded per arm (not
     # per session): two fresh runs, or a resumed run, must rebuild identical
     # weights regardless of execution order or process history. Python's
-    # str hash is process-salted, so the offset is an explicit map.
-    # The gated arm shares the random arm's init identity (offset 1) by
-    # design: same init seed, same training stream, same chooser seeds, so a
-    # gated session at gate_margin=inf reproduces the random arm EXACTLY -
-    # the built-in budget-matched random control - and at any finite margin
-    # the trajectory diverges only where the gate intervenes.
-    arm_seed = config.seed * 10 + {
-        "random": 1,
-        "adaptive": 2,
-        "gated": 1,
-        "null": 1,
-        "heuristic": 1,
-        "width": 1,
-        "width_random": 1,
-    }[mode]
+    # str hash is process-salted, so the offset is an explicit constant.
+    #
+    # Every arm shares the random arm's init identity. This is the
+    # matched-initialization contract the paired design needs: an adaptive-vs-
+    # random per-seed delta must measure the treatment, not initialization
+    # noise. It was not always so - the adaptive arm used offset 2, so every
+    # committed adaptive-vs-random contrast before 2026-12-03 carried an
+    # initialization difference on top of the treatment. The gated arm's
+    # lockstep with random (a gated session at gate_margin=inf reproduces the
+    # random arm EXACTLY) is the same property, and it is why the offset is a
+    # single constant rather than a per-mode choice.
+    arm_seed = arm_init_seed(config.seed)
     # fp16 sessions train under autocast with a GradScaler over fp32 master
     # weights; fp32 sessions keep the plain path. Both are created here so a
     # resume restores into the same object graph either way.

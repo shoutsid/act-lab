@@ -1521,6 +1521,33 @@ def test_arm_device_indices_places_one_arm_per_device(monkeypatch) -> None:
 # --- the revision a checkpoint records about itself ---------------------------
 
 
+def test_paired_arms_share_one_initialization() -> None:
+    """The matched-initialization contract (paper section 5, preregistration).
+
+    Before 2026-12-03 the adaptive arm was seeded ``seed * 10 + 2`` while the
+    random arm used ``seed * 10 + 1``, so every adaptive-vs-random per-seed delta
+    carried an initialization difference on top of the treatment. The arms now
+    share one init seed, and this pins it as a property of the seed function
+    rather than of a comment: a per-mode offset table must not reappear.
+    """
+    from act.training.v0_session import arm_init_seed
+
+    modes = ("random", "adaptive", "gated", "null", "heuristic", "width", "width_random")
+    seeds = {arm_init_seed(seed) for seed in (1, 7, 42, 15000)}
+    assert seeds == {11, 71, 421, 150001}
+    # One seed per run seed, independent of mode: the function takes no mode.
+    import inspect
+
+    assert list(inspect.signature(arm_init_seed).parameters) == ["seed"]
+
+    # And the source no longer carries the per-mode offset table.
+    import act.training.v0_session as session_module
+
+    source = Path(session_module.__file__).read_text()
+    assert '"adaptive": 2' not in source
+    assert "arm_seed = arm_init_seed(config.seed)" in source
+
+
 def _null_rehearsal_config(seed: int, **overrides) -> V0SessionConfig:
     """A tiny single-arm null config: the queue whose checkpoints are published.
 
