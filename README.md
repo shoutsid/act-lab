@@ -168,6 +168,7 @@ The standing documents are under `docs/`. Each has one job:
 
 - `docs/PAPER.md` is **the paper**: the negative result, the early-training architecture screen, and the reproducibility method, in one place. Start here.
 - `docs/RUNBOOK.md` is the one-page operational runbook: setup, verification, the five-minute reproduction, and artifact retention.
+- `docs/ARCHIVE.md` names the live surface (twelve files) and marks the rest of the repository as the archive the record's checks read.
 - `docs/ARTIFACT_RETENTION.md` is the policy for what under `artifacts/` is evidence and what is regenerable scratch.
 - `docs/preregistration-architecture-horizon.md` is the registered, not-yet-run experiment that would move the architecture claim past early training.
 - `docs/complete_implementation_plan.md` is the plan of record: the research questions, hardware strategy, model and search-space design, and gates. It is prescriptive.
