@@ -33,6 +33,23 @@ because they are the part that is actually established.
 
 ---
 
+## Contributions
+
+1. **A controlled negative result on learned computational topology.** Adaptive
+   probe-loss selection did not beat matched random churn at the declared scale
+   (6/12 against a 10/12 bar), and mutation in general did not beat doing nothing
+   (5/12, p = 0.806). The control was later audited and found to share a candidate
+   pool with the treatment; the corrected reading is stated in §1.3.
+2. **An early-training architecture screen, with its limit measured.** At 78M
+   parameters and 2.4M tokens, a matched 8-candidate design spans 0.2462 nats
+   against 0.0148 nats of seed noise; the effect is attributed to residual width
+   and depth, and decays ~3× over 10× the training with the winner changing. We
+   label it *early-training screening*, not an architecture law.
+3. **A reproducibility method that a stranger can run.** 379/379 documented claims
+   recompute from their ledgers, 10/10 decision records regenerate byte-for-byte
+   from their own commands, and a five-minute CPU script recomputes the paper's
+   headline numbers with no GPU or network.
+
 ## 1. What failed: learned computational topology
 
 ### 1.1 The hypothesis and the control
@@ -220,7 +237,7 @@ seeded. A record that cannot be regenerated is a record that cannot be audited.
 
 ### 3.3 The suite pins the record, not just the code
 
-The test suite is 2,254 tests and runs in ~2.5 minutes on CPU. Roughly a third of
+The test suite is ~2,255 tests and runs in ~2.5 minutes on CPU. Roughly a third of
 its effort recomputes recorded results from their per-seed ledgers and compares
 them with the constants the report states. The tests are therefore a second,
 independent path from ledger to claim.
@@ -318,6 +335,69 @@ init seed, so an adaptive-vs-random per-seed delta measures the treatment rather
 than initialization noise. A test pins the property so it cannot regress.
 
 ---
+
+## Appendix A: method details
+
+**Model.** `V0MoECausalLM` is a decoder-only transformer with RMSNorm, rotary
+position embeddings, tied input/output embeddings, and a mixture-of-experts
+feed-forward. Each MoE layer holds 4–16 experts; the router selects the top-`k`
+(typically 2) and softmax-weights them. The forward pass computes *every* expert
+densely and then gathers the selected rows (`src/act/model/v0_moe.py`), so
+"active parameters" is a routing statistic rather than a FLOP count — the ledgers
+therefore record both contracted and dense-runtime FLOPs per token. Sequence
+mixers are attention, a gated-delta-net recurrence, or a hybrid schedule.
+
+**The genome and its mutations.** A run's architecture is an
+`ArchitectureGenome`: per layer, the mixer type, expert count, expert ids and
+width, active-expert count, and the residual input edges. The mutation operators
+are `grow_expert`, `prune_expert`, `clone_expert`, `split_expert`,
+`merge_experts`, `rewire_layer`, `change_module` and `toggle_layer`. In the V0
+path only grow/prune change compute; the others are genome-level operations whose
+effect the V0 block does not read unless explicitly opted in. This is the gap
+between the framing and the implementation that the substrate audit found, and
+it is why the paper says the searched space is expert count.
+
+**The controller.** At each structural event the adaptive arm enumerates feasible
+mutations, caps the candidate set (`probe_candidate_cap`, default 4), scores each
+candidate by rebuilding from the current weights and measuring loss on held-out
+probe batches, and applies the lowest-loss candidate. The random arm draws
+uniformly over the same budget. The probe's search FLOPs are booked per candidate
+and reported as a fraction of training FLOPs.
+
+**Training.** AdamW with warmup and cosine decay, gradient clipping, batch 2 ×
+context 1024 for the architecture arms and batch 2 × context 2048 for the declared
+real-text block. Every run is seeded; the token stream, probe batches and
+validation batches come from separate seeded generators so a resume is
+bit-identical.
+
+**Analysis.** The primary architecture test is a seed-blocked exact permutation
+over the design's blocks (`blocked_permutation_test`); the crossed factorial uses
+`crossed_contrast`; the declared-scale comparisons use an exact one-sided binomial
+sign test with the bar fixed in advance. Pair-level tests are reported but, after
+the head-axis error in §2.3, are descriptive only.
+
+## Appendix B: related work
+
+- **Width vs depth at fixed parameters.** Tay et al., *Scale Efficiently* (2021),
+  and Petty et al. (2023) report that at convergence deep-narrow configurations
+  are competitive with or better than shallow-wide ones at matched parameters.
+  Our 1,200-step screen finds the opposite sign, and the 10× horizon arm shows
+  that sign decaying toward the literature's regime. That is the central reason we
+  label the result early-training.
+- **Wide residual streams.** Levine et al. (2020) find width helps at short
+  horizons; our width effect is consistent with that.
+- **Attention heads.** Bhojanapalli et al. (2020) describe a low-rank head
+  bottleneck; our level-dependent head effect (helpful at H=896, null at H=512) is
+  consistent with it, though our head test is underpowered.
+- **Mixture-of-experts and conditional computation.** The model here is a gated
+  ensemble rather than a sparse-compute MoE: all experts run. That choice makes
+  the architecture comparison cleaner (no routing-dependent FLOPs) but means the
+  "active parameter" axis is notional, and it is why the paper reports dense
+  runtime FLOPs.
+- **Negative results and reproducibility.** The record discipline here is closest
+  in spirit to registered reports and to artifact-evaluation tracks: the rule is
+  committed before the run, the analysis is code, and the claim is recomputed from
+  the ledger rather than transcribed.
 
 ## Appendix: provenance of every number in this paper
 

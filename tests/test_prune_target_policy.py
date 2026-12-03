@@ -176,8 +176,18 @@ def test_the_default_policy_reproduces_a_committed_section_5_25_block() -> None:
     # Both arms this block ran, compared against the committed per-seed record.
     with _single_thread():
         rebuilt = {item.mode: item for item in run_experiment(config).arms}
-    assert rebuilt["fixed"].final_loss == stored[seed]["losses"]["F"]
-    assert rebuilt["random"].final_loss == stored[seed]["losses"]["Rp"]
+    # Compared at a stated relative tolerance, not bit-exactly: the committed
+    # numbers were written on one BLAS and drift in the last bits on another
+    # (CI measured 16.073336124420166 against the committed 16.073335886001587,
+    # a relative 1.5e-08). The invariant is "the default path did not move
+    # beyond float noise", which a real change to the policy would exceed by
+    # orders of magnitude.
+    assert rebuilt["fixed"].final_loss == pytest.approx(
+        stored[seed]["losses"]["F"], rel=1e-5, abs=1e-6
+    )
+    assert rebuilt["random"].final_loss == pytest.approx(
+        stored[seed]["losses"]["Rp"], rel=1e-5, abs=1e-6
+    )
     # Validity, as the block itself checked: the unmutated genome rewound to its own
     # initialization reproduces the fixed arm exactly.
     assert stored[seed]["fixed_transport_loss"] == stored[seed]["losses"]["F"]

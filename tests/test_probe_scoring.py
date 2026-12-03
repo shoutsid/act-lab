@@ -112,18 +112,31 @@ def test_the_default_scoring_reproduces_a_committed_section_5_33_block() -> None
         for key, value in summary["config"].items()
         if key in ExperimentConfig.__dataclass_fields__ and key not in {"seed", "arms"}
     }
-    for label, selection, expected in (
-        ("A", "argmin", [14.171257495880127, 13.766163349151611, 13.312538623809814]),
-        ("Q", "quietest", [14.305128574371338, 13.775033473968506, 13.308974266052246]),
-    ):
-        arm = _adaptive(119000, **{**config, "probe_selection": selection})
-        assert arm.final_loss == record["losses"][label], label
-        assert [
-            float(event["probe_loss"]) for event in arm.mutation_history
-        ] == expected, label
-        assert all(
-            event["probe_scoring"] == "default" for event in arm.mutation_history
-        )
+    # The committed numbers reproduce bit-exactly only on the platform that wrote
+    # them. On a different BLAS the same config drifts in the last bits (measured
+    # on CI: 11.928727149963379 against the committed 11.928730964660645, a
+    # relative 3.2e-07 after 48 steps), so the comparison is at a stated relative
+    # tolerance rather than exact equality - the same convention
+    # ``check_record_freshness.py`` uses for cross-platform records. The invariant
+    # is "no drift beyond float noise", not "bit-identical on every machine".
+    previous = torch.get_num_threads()
+    torch.set_num_threads(1)
+    try:
+        for label, selection, expected in (
+            ("A", "argmin", [14.171257495880127, 13.766163349151611, 13.312538623809814]),
+            ("Q", "quietest", [14.305128574371338, 13.775033473968506, 13.308974266052246]),
+        ):
+            arm = _adaptive(119000, **{**config, "probe_selection": selection})
+            assert arm.final_loss == pytest.approx(
+                record["losses"][label], rel=1e-5, abs=1e-6
+            ), label
+            observed = [float(event["probe_loss"]) for event in arm.mutation_history]
+            assert observed == pytest.approx(expected, rel=1e-5, abs=1e-6), label
+            assert all(
+                event["probe_scoring"] == "default" for event in arm.mutation_history
+            )
+    finally:
+        torch.set_num_threads(previous)
 
 
 def test_the_scored_rebuild_uses_the_settings_each_rule_names(monkeypatch) -> None:

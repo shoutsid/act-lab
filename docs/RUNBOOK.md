@@ -33,7 +33,7 @@ uv pip install --reinstall nvidia-cusparselt-cu12 nvidia-nvshmem-cu12
 ```bash
 PYTHONPATH=src python scripts/verify_record.py                    # 379/379 claims
 PYTHONPATH=src python scripts/check_record_freshness.py --strict-rank  # 10/10 records
-PYTHONPATH=src python -m pytest -q                                # 2,254 tests, ~2.5 min
+PYTHONPATH=src python -m pytest -q                                # ~2,255 tests, ~2.5 min
 ```
 
 `scripts/check_fresh_clone.py` runs the same checks inside a clone of `HEAD`; it

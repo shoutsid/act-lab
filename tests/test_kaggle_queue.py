@@ -634,6 +634,15 @@ def test_the_wait_is_bounded_by_max_waits(monkeypatch) -> None:
     waits: list[float] = []
     monkeypatch.setattr(kaggle_queue, "drive", fake_drive)
     monkeypatch.setattr(kaggle_queue, "wait_for_refresh", lambda *a, **k: waits.append(1.0) or True)
+    # ``active_quota`` shells out to the ``kaggle`` CLI, which is not installed on
+    # a CI runner - so it is stubbed here rather than left to the environment. The
+    # sibling test already does this; this one only passed where kaggle happened
+    # to be on PATH.
+    monkeypatch.setattr(
+        kaggle_queue,
+        "active_quota",
+        lambda *a, **k: {"remaining_hours": 1.0, "refresh_at": "2026-09-26T00:00:00"},
+    )
 
     code = kaggle_queue.main(
         [
