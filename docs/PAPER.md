@@ -363,6 +363,33 @@ than initialization noise. A test pins the property so it cannot regress.
 
 ---
 
+## 7. Conclusion
+
+We set out to learn a language model's computational topology during pretraining
+and did not. That is the headline, and it is the part of this work that is
+established: a pre-registered, adequately powered negative result at a declared
+scale, with the control audited and the audit's correction recorded rather than
+buried. The pivot produced one real but narrow positive result — at 78M parameters
+and a small token budget, residual-stream width helps and depth hurts — and the
+10× horizon arm shows that result decaying by ~3× and changing its winner, which
+is why we call it early-training screening and register, rather than run, the
+experiment that would settle it.
+
+The third thing this project produced is the method: a record in which every
+load-bearing number recomputes from its ledger, every decision record regenerates
+from its own command, and the rule is committed before the data. That method is
+what makes the negative result worth reading. A negative result without it is an
+anecdote; with it, it is a fact about a specific design at a specific scale, and a
+reader can check it.
+
+If there is one lesson to carry forward, it is that the *control* deserves as much
+scrutiny as the treatment. The original factor map's passes were partly a candidate
+pool, not a selection policy, and only an audit of the control found it. The
+architecture screen's headline is partly an early-training artefact, and only a
+longer-horizon arm found it. In both cases the finding was in the record; what was
+missing was the comparison that would have made it visible sooner. Pre-registering
+that comparison is the whole game.
+
 ## Appendix A: method details
 
 **Model.** `V0MoECausalLM` is a decoder-only transformer with RMSNorm, rotary
